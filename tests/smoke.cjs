@@ -1,0 +1,882 @@
+// Headless smoke test for Gambits. Reuses the Playwright copy installed in 01-game.
+// Usage from 04-chess (Windows): "/mnt/c/Program Files/nodejs/node.exe" tests/smoke.cjs
+// Optional: add --screenshots to save PNGs into tests/screenshots/ (gitignored).
+const fs = require("fs");
+const path = require("path");
+const { pathToFileURL } = require("url");
+
+function loadPlaywright() {
+  try {
+    return require("playwright-core");
+  } catch (err) {
+    return require(path.join(__dirname, "..", "..", "01-game", "node_modules", "playwright-core"));
+  }
+}
+
+const { chromium } = loadPlaywright();
+const ROOT = path.join(__dirname, "..");
+const PAGE_URL = pathToFileURL(path.join(ROOT, "index.html")).href;
+const SCREENSHOT_DIR = path.join(__dirname, "screenshots");
+const WANT_SHOTS = process.argv.includes("--screenshots");
+
+let failures = 0;
+function check(name, condition, detail) {
+  if (condition) {
+    console.log("PASS  " + name);
+  } else {
+    failures++;
+    console.error("FAIL  " + name + (detail ? " -> " + detail : ""));
+  }
+}
+
+function watchErrors(page) {
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  return errors;
+}
+
+async function readText(page, selector) {
+  return ((await page.$eval(selector, (el) => el.textContent)) || "").trim();
+}
+
+async function waitForGambit(page, title) {
+  await page.waitForFunction(
+    (expected) => {
+      const el = document.getElementById("gambit-title");
+      return Boolean(el && el.textContent.trim() === expected);
+    },
+    title,
+    { timeout: 5000 }
+  );
+}
+
+async function waitForNotFound(page) {
+  await page.waitForFunction(
+    () => {
+      const el = document.querySelector(".not-found h1");
+      const main = document.getElementById("main");
+      const active = document.activeElement;
+      return Boolean(
+        el &&
+          el.textContent.trim() === "Gambito no encontrado" &&
+          document.title === "Gambito no encontrado — Gambits" &&
+          !document.getElementById("catalog") &&
+          main &&
+          main.getAttribute("aria-labelledby") === "not-found-title" &&
+          active === main
+      );
+    },
+    null,
+    { timeout: 5000 }
+  );
+}
+
+async function waitForHome(page) {
+  await page.waitForSelector("#catalog .gambit-card", { timeout: 5000 });
+}
+
+async function waitForScrollSettle(page) {
+  let previous = await page.evaluate(() => window.scrollY);
+  for (let i = 0; i < 30; i++) {
+    await page.waitForTimeout(60);
+    const current = await page.evaluate(() => window.scrollY);
+    if (current === previous) return;
+    previous = current;
+  }
+}
+
+async function shot(page, name) {
+  if (!WANT_SHOTS) return;
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, name), fullPage: true });
+}
+
+async function highlights(page) {
+  return page.evaluate(() => ({
+    from: [...document.querySelectorAll("#main-board .square.is-from")].map((el) => el.dataset.square),
+    to: [...document.querySelectorAll("#main-board .square.is-to")].map((el) => el.dataset.square),
+    highlighted:
+      document.querySelectorAll("#main-board .square.is-from").length +
+      document.querySelectorAll("#main-board .square.is-to").length,
+  }));
+}
+
+async function activeMoves(page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll("#moves [aria-current]")].map((el) => el.dataset.step)
+  );
+}
+
+async function activeCards(page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll("#all-positions [aria-current]")].map((el) => el.dataset.step)
+  );
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = watchErrors(page);
+
+  try {
+    /* ---------- Home (desktop) ---------- */
+    await page.goto(PAGE_URL);
+    await waitForHome(page);
+
+    const ids = await page.$$eval("#catalog .gambit-card", (els) =>
+      els.map((el) => el.dataset.gambitId)
+    );
+    const expectedIds = await page.evaluate(() => window.GAMBITS.map((g) => g.id));
+    check(
+      "8 fichas en la home con el orden esperado",
+      ids.length === 8 &&
+        expectedIds.length === 8 &&
+        JSON.stringify(ids) ===
+          JSON.stringify([
+            "halloween",
+            "englund",
+            "dama",
+            "danes",
+            "stafford",
+            "tennison",
+            "scotch",
+            "scotch-v2",
+          ]),
+      `fichas=${ids.length} datos=${expectedIds.length} orden=${ids.join(",")}`
+    );
+    check(
+      "orden de fichas igual al de los datos",
+      JSON.stringify(ids) === JSON.stringify(expectedIds),
+      `${ids.join(",")} != ${expectedIds.join(",")}`
+    );
+
+    const cards = await page.$$eval("#catalog .gambit-card", (els) =>
+      els.map((el) => ({
+        id: el.dataset.gambitId,
+        href: el.getAttribute("href"),
+        squares: el.querySelectorAll(".board--mini .square").length,
+        pieces: el.querySelectorAll(".board--mini .piece").length,
+        name: (el.querySelector(".gambit-card__name") || {}).textContent || "",
+        tags: {
+          side: el.querySelectorAll(".tag--side").length,
+          character: el.querySelectorAll(".tag--character").length,
+        },
+        outcome: [...el.querySelectorAll(".tag--outcome")].map((tag) => tag.textContent.trim()),
+        meta: (el.querySelector(".gambit-card__meta") || {}).textContent || "",
+      }))
+    );
+    check(
+      "cada ficha enlaza a su detalle",
+      cards.every((card) => card.href === `#/gambito/${card.id}`),
+      cards.map((card) => card.href).join(" ")
+    );
+    check(
+      "cada miniatura tiene 64 casillas y piezas",
+      cards.every((card) => card.squares === 64 && card.pieces >= 16),
+      cards.map((card) => `${card.id}:${card.squares}/${card.pieces}`).join(" ")
+    );
+    check(
+      "cada ficha muestra nombre, etiquetas y movimientos",
+      cards.every(
+        (card) =>
+          card.name.trim().length > 0 &&
+          card.tags.side === 1 &&
+          card.tags.character === 1 &&
+          /movimientos/.test(card.meta)
+      )
+    );
+    const expectedOutcomes = {
+      halloween: ["Jaque"],
+      englund: ["Ventaja"],
+      dama: ["Ventaja"],
+      danes: ["Ventaja"],
+      stafford: ["Jaque"],
+      tennison: ["Jaque"],
+      scotch: ["Jaque"],
+      "scotch-v2": ["Jaque"],
+    };
+    check(
+      "cada ficha muestra su pill de resultado Jaque o Ventaja",
+      cards.every(
+        (card) => JSON.stringify(card.outcome) === JSON.stringify(expectedOutcomes[card.id])
+      ),
+      cards.map((card) => `${card.id}:${card.outcome.join("+")}`).join(" ")
+    );
+
+    const searchUi = await page.evaluate(() => {
+      const input = document.getElementById("gambit-search");
+      const box = document.querySelector(".catalog-search");
+      const label = box && box.querySelector("label");
+      const empty = document.getElementById("search-empty");
+      return {
+        hasInput: Boolean(input),
+        type: input && input.type,
+        labelled: Boolean(input && label && label.getAttribute("for") === "gambit-search"),
+        buttons: box ? box.querySelectorAll("button").length : 0,
+        status: (document.getElementById("search-status") || {}).textContent || "",
+        emptyHidden: Boolean(empty && empty.hidden),
+      };
+    });
+    check(
+      "buscador presente, etiquetado, sin botón de limpiar y con contador inicial",
+      searchUi.hasInput &&
+        searchUi.type === "search" &&
+        searchUi.labelled &&
+        searchUi.buttons === 0 &&
+        searchUi.status.trim() === "Mostrando 8 de 8 gambits" &&
+        searchUi.emptyHidden === true,
+      JSON.stringify(searchUi)
+    );
+
+    await page.fill("#gambit-search", "scotch");
+    const scotchSearch = await page.evaluate(() => ({
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+      emptyHidden: document.getElementById("search-empty").hidden,
+    }));
+    check(
+      "buscar scotch deja solo las dos versiones y actualiza el contador",
+      JSON.stringify(scotchSearch.visible) === JSON.stringify(["scotch", "scotch-v2"]) &&
+        scotchSearch.status === "Mostrando 2 de 8 gambits" &&
+        scotchSearch.emptyHidden === true,
+      JSON.stringify(scotchSearch)
+    );
+
+    await page.fill("#gambit-search", "DANISH");
+    const danesSearch = await page.evaluate(() => ({
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+    }));
+    check(
+      "buscar DANISH encuentra Danish Gambit sin distinguir mayúsculas",
+      JSON.stringify(danesSearch.visible) === JSON.stringify(["danes"]) &&
+        danesSearch.status === "Mostrando 1 de 8 gambits",
+      JSON.stringify(danesSearch)
+    );
+
+    await page.fill("#gambit-search", "escocesa");
+    const titleOnlySearch = await page.evaluate(() => {
+      const empty = document.getElementById("search-empty");
+      return {
+        visible: [...document.querySelectorAll("#catalog .gambit-card")]
+          .filter((el) => !el.hidden)
+          .map((el) => el.dataset.gambitId),
+        status: document.getElementById("search-status").textContent.trim(),
+        emptyHidden: empty.hidden,
+        emptyText: empty.textContent.trim(),
+      };
+    });
+    check(
+      "buscar una apertura no devuelve gambits: el filtro solo mira el nombre",
+      titleOnlySearch.visible.length === 0 &&
+        titleOnlySearch.status === "Mostrando 0 de 8 gambits" &&
+        titleOnlySearch.emptyHidden === false &&
+        titleOnlySearch.emptyText === "No hay gambits que coincidan con «escocesa».",
+      JSON.stringify(titleOnlySearch)
+    );
+
+    await page.fill("#gambit-search", "zzz");
+    const emptySearch = await page.evaluate(() => {
+      const empty = document.getElementById("search-empty");
+      return {
+        visible: [...document.querySelectorAll("#catalog .gambit-card")]
+          .filter((el) => !el.hidden)
+          .map((el) => el.dataset.gambitId),
+        status: document.getElementById("search-status").textContent.trim(),
+        emptyHidden: empty.hidden,
+        emptyText: empty.textContent.trim(),
+      };
+    });
+    check(
+      "una búsqueda sin resultados oculta las fichas y muestra el aviso",
+      emptySearch.visible.length === 0 &&
+        emptySearch.status === "Mostrando 0 de 8 gambits" &&
+        emptySearch.emptyHidden === false &&
+        emptySearch.emptyText === "No hay gambits que coincidan con «zzz».",
+      JSON.stringify(emptySearch)
+    );
+
+    await page.focus("#gambit-search");
+    await page.keyboard.press("Escape");
+    const clearedSearch = await page.evaluate(() => ({
+      value: document.getElementById("gambit-search").value,
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+      emptyHidden: document.getElementById("search-empty").hidden,
+    }));
+    check(
+      "Escape vacía la búsqueda y restaura las 8 fichas",
+      clearedSearch.value === "" &&
+        clearedSearch.visible.length === 8 &&
+        clearedSearch.status === "Mostrando 8 de 8 gambits" &&
+        clearedSearch.emptyHidden === true,
+      JSON.stringify(clearedSearch)
+    );
+
+    await page.fill("#gambit-search", "scotch");
+    await page.click('[data-gambit-id="scotch"]');
+    await waitForGambit(page, "Scotch Gambit");
+    await page.click(".back-link");
+    await waitForHome(page);
+    const persistedSearch = await page.evaluate(() => ({
+      hash: location.hash,
+      value: document.getElementById("gambit-search").value,
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+    }));
+    check(
+      "la búsqueda se mantiene al volver del detalle",
+      persistedSearch.hash === "#/" &&
+        persistedSearch.value === "scotch" &&
+        JSON.stringify(persistedSearch.visible) === JSON.stringify(["scotch", "scotch-v2"]) &&
+        persistedSearch.status === "Mostrando 2 de 8 gambits",
+      JSON.stringify(persistedSearch)
+    );
+    await page.focus("#gambit-search");
+    await page.keyboard.press("Escape");
+
+    const sprite = await page.evaluate(() => {
+      const needed = ["piece-p", "piece-n", "piece-b", "piece-r", "piece-q", "piece-k"];
+      const symbols = needed.filter((id) => document.getElementById(id));
+      const refs = [...document.querySelectorAll(".piece use")].map(
+        (use) => use.getAttribute("href") || use.getAttribute("xlink:href") || ""
+      );
+      return {
+        symbols,
+        broken: refs.filter((href) => !document.getElementById(href.replace(/^#/, ""))).length,
+        refs: refs.length,
+      };
+    });
+    check(
+      "sprite de piezas completo y referencias válidas",
+      sprite.symbols.length === 6 && sprite.refs > 0 && sprite.broken === 0,
+      JSON.stringify(sprite)
+    );
+    await shot(page, "home-desktop.png");
+
+    /* ---------- Mobile home and overflow ---------- */
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const mobileErrors = watchErrors(mobile);
+    await mobile.goto(PAGE_URL);
+    await waitForHome(mobile);
+    const homeOverflow = await mobile.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    check(
+      "la home no desborda horizontalmente en móvil",
+      homeOverflow.scrollWidth <= homeOverflow.innerWidth,
+      JSON.stringify(homeOverflow)
+    );
+    await shot(mobile, "home-mobile.png");
+
+    await mobile.fill("#gambit-search", "scotch");
+    const mobileSearch = await mobile.evaluate(() => ({
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    check(
+      "buscar por nombre en móvil filtra las fichas sin desbordar",
+      JSON.stringify(mobileSearch.visible) === JSON.stringify(["scotch", "scotch-v2"]) &&
+        mobileSearch.scrollWidth <= mobileSearch.innerWidth,
+      JSON.stringify(mobileSearch)
+    );
+    await mobile.fill("#gambit-search", "");
+    check(
+      "vaciar la búsqueda en móvil restaura las 8 fichas",
+      (await mobile.$$eval("#catalog .gambit-card", (els) => els.filter((el) => !el.hidden).length)) === 8
+    );
+
+    /* ---------- Detail from home card (Danés) ---------- */
+    await page.click('[data-gambit-id="danes"]');
+    await waitForGambit(page, "Danish Gambit");
+    check(
+      "hash y título del documento al abrir Danés",
+      (await page.evaluate(() => location.hash)) === "#/gambito/danes" &&
+        (await page.title()).includes("Danish Gambit"),
+      `hash=${await page.evaluate(() => location.hash)} title=${await page.title()}`
+    );
+    check(
+      "foco en #main tras renderizar la ruta",
+      (await page.evaluate(() => document.activeElement && document.activeElement.id)) === "main"
+    );
+
+    const boardDetail = await page.evaluate(() => ({
+      squares: document.querySelectorAll("#main-board .square").length,
+      pieces: document.querySelectorAll("#main-board .piece").length,
+      orientation: (document.querySelector("#main-board .board") || { dataset: {} }).dataset.orientation,
+    }));
+    check(
+      "#main-board tiene 64 casillas, 32 piezas y orientación blanca",
+      boardDetail.squares === 64 &&
+        boardDetail.pieces === 32 &&
+        boardDetail.orientation === "white",
+      JSON.stringify(boardDetail)
+    );
+    check(
+      "estado inicial del visor: paso 1 de 15 y 1. e4",
+      (await readText(page, "#step-status")) === "Paso 1 de 15" &&
+        (await readText(page, "#current-move")) === "1. e4"
+    );
+    const firstHl = await highlights(page);
+    check(
+      "resaltado inicial e2 -> e4",
+      firstHl.from.length === 1 &&
+        firstHl.from[0] === "e2" &&
+        firstHl.to.length === 1 &&
+        firstHl.to[0] === "e4",
+      JSON.stringify(firstHl)
+    );
+
+    /* ---------- Next / previous ---------- */
+    await page.click('#viewer [data-action="next"]');
+    const secondHl = await highlights(page);
+    check(
+      "Siguiente avanza a 1... e5 con e7/e5 resaltadas",
+      (await readText(page, "#current-move")) === "1... e5" &&
+        (await readText(page, "#step-status")) === "Paso 2 de 15" &&
+        secondHl.from[0] === "e7" &&
+        secondHl.to[0] === "e5",
+      JSON.stringify(secondHl)
+    );
+    await page.click('#viewer [data-action="prev"]');
+    check("Anterior vuelve a 1. e4", (await readText(page, "#current-move")) === "1. e4");
+
+    /* ---------- Keyboard and bounds ---------- */
+    await page.keyboard.press("End");
+    const endState = await page.evaluate(() => ({
+      move: document.getElementById("current-move").textContent.trim(),
+      status: document.getElementById("step-status").textContent.trim(),
+      nextDisabled: document.querySelector('[data-action="next"]').disabled,
+      prevDisabled: document.querySelector('[data-action="prev"]').disabled,
+    }));
+    check(
+      "Fin lleva al último paso y deshabilita Siguiente",
+      endState.move === "8. Qxd8" &&
+        endState.status === "Paso 15 de 15" &&
+        endState.nextDisabled === true &&
+        endState.prevDisabled === false,
+      JSON.stringify(endState)
+    );
+
+    await page.keyboard.press("Home");
+    const homeState = await page.evaluate(() => ({
+      move: document.getElementById("current-move").textContent.trim(),
+      status: document.getElementById("step-status").textContent.trim(),
+      prevDisabled: document.querySelector('[data-action="prev"]').disabled,
+      highlighted: document.querySelectorAll("#main-board .square.is-from, #main-board .square.is-to").length,
+      activeMoves: document.querySelectorAll("#moves [aria-current]").length,
+    }));
+    check(
+      "Inicio lleva al paso 0 sin resaltado ni jugada activa",
+      homeState.move === "Posición inicial" &&
+        homeState.status === "Paso 0 de 15" &&
+        homeState.prevDisabled === true &&
+        homeState.highlighted === 0 &&
+        homeState.activeMoves === 0,
+      JSON.stringify(homeState)
+    );
+
+    await page.keyboard.press("ArrowRight");
+    check("ArrowRight desde 0 lleva a 1. e4", (await readText(page, "#current-move")) === "1. e4");
+    await page.keyboard.press("ArrowLeft");
+    check(
+      "ArrowLeft vuelve a Posición inicial",
+      (await readText(page, "#current-move")) === "Posición inicial"
+    );
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    check(
+      "ArrowRight dos veces llega al paso 2",
+      (await readText(page, "#current-move")) === "1... e5"
+    );
+
+    await page.focus('#moves [data-step="1"]');
+    await page.keyboard.press("ArrowRight");
+    check(
+      "ArrowRight con foco en la lista de jugadas avanza",
+      (await readText(page, "#current-move")) === "2. d4"
+    );
+    await page.keyboard.press("Control+ArrowRight");
+    await page.keyboard.press("Meta+ArrowRight");
+    check(
+      "Ctrl+ArrowRight y Meta+ArrowRight no cambian de paso",
+      (await readText(page, "#current-move")) === "2. d4"
+    );
+
+    /* ---------- Move list jump and notes ---------- */
+    const danesNote = await page.evaluate(
+      () => window.GAMBITS.find((g) => g.id === "danes").steps[7].note
+    );
+    await page.click('#moves [data-step="7"]');
+    const noteState = await page.evaluate(() => {
+      const note = document.getElementById("move-note");
+      return { hidden: note.hidden, text: note.textContent };
+    });
+    check(
+      "clic en la jugada 7 muestra 4. Bc4 y su nota",
+      (await readText(page, "#current-move")) === "4. Bc4" &&
+        noteState.hidden === false &&
+        noteState.text === danesNote &&
+        JSON.stringify(await activeMoves(page)) === JSON.stringify(["7"]),
+      JSON.stringify(noteState)
+    );
+    await shot(page, "detail-desktop.png");
+
+    await page.click('#moves [data-step="1"]');
+    const hiddenNote = await page.$eval("#move-note", (el) => ({
+      hidden: el.hidden,
+      text: el.textContent,
+    }));
+    check(
+      "el paso sin nota mantiene #move-note oculta y vacía",
+      hiddenNote.hidden === true && hiddenNote.text === "",
+      JSON.stringify(hiddenNote)
+    );
+
+    /* ---------- Focus stays on Next after click ---------- */
+    await page.click('#viewer [data-action="next"]');
+    const focusState = await page.evaluate(() => ({
+      move: document.getElementById("current-move").textContent.trim(),
+      activeAction: document.activeElement && document.activeElement.dataset
+        ? document.activeElement.dataset.action
+        : null,
+    }));
+    check(
+      "tras pulsar Siguiente el foco permanece en el botón",
+      focusState.move === "1... e5" && focusState.activeAction === "next",
+      JSON.stringify(focusState)
+    );
+
+    /* ---------- Black orientation, deep link and reload ---------- */
+    await page.goto(PAGE_URL + "#/gambito/englund");
+    await waitForGambit(page, "Englund Gambit");
+    const englund = await page.evaluate(() => ({
+      move: document.getElementById("current-move").textContent.trim(),
+      status: document.getElementById("step-status").textContent.trim(),
+      orientation: document.querySelector("#main-board .board").dataset.orientation,
+      firstSquare: document.querySelector("#main-board .square").dataset.square,
+      caption: document.querySelector("#main-board figcaption").textContent.trim(),
+      title: document.title,
+    }));
+    check(
+      "deep link a Englund: orientación negras, h1 abajo y paso 1",
+      englund.move === "1. d4" &&
+        englund.status === "Paso 1 de 16" &&
+        englund.orientation === "black" &&
+        englund.firstSquare === "h1" &&
+        englund.caption === "Vista desde las negras" &&
+        englund.title.includes("Englund Gambit"),
+      JSON.stringify(englund)
+    );
+
+    await page.reload();
+    await waitForGambit(page, "Englund Gambit");
+    check(
+      "recargar mantiene el detalle de Englund en el paso 1",
+      (await readText(page, "#current-move")) === "1. d4"
+    );
+
+    /* ---------- All-positions toggle and grid (Danés) ---------- */
+    await page.goto(PAGE_URL + "#/gambito/danes");
+    await waitForGambit(page, "Danish Gambit");
+
+    const initialToggle = await page.evaluate(() => {
+      const toggle = document.querySelector('[data-action="toggle-all"]');
+      const grid = document.getElementById("all-positions");
+      return {
+        hidden: grid.hidden,
+        expanded: toggle.getAttribute("aria-expanded"),
+        text: toggle.textContent.trim(),
+      };
+    });
+    check(
+      "rejilla oculta y toggle cerrado al entrar",
+      initialToggle.hidden === true &&
+        initialToggle.expanded === "false" &&
+        initialToggle.text === "Ver todas las posiciones",
+      JSON.stringify(initialToggle)
+    );
+
+    await page.click('[data-action="toggle-all"]');
+    await page.waitForSelector("#all-positions .position-card", { timeout: 5000 });
+    const openToggle = await page.evaluate(() => {
+      const toggle = document.querySelector('[data-action="toggle-all"]');
+      const grid = document.getElementById("all-positions");
+      return {
+        hidden: grid.hidden,
+        expanded: toggle.getAttribute("aria-expanded"),
+        text: toggle.textContent.trim(),
+      };
+    });
+    check(
+      "el toggle abre la rejilla y cambia texto/aria-expanded",
+      openToggle.hidden === false &&
+        openToggle.expanded === "true" &&
+        openToggle.text === "Ocultar todas las posiciones",
+      JSON.stringify(openToggle)
+    );
+
+    const cardInfo = await page.$$eval("#all-positions .position-card", (els) =>
+      els.map((el) => ({
+        step: el.dataset.step,
+        label: (el.querySelector(".position-label") || {}).textContent || "",
+        squares: el.querySelectorAll(".board--mini .square").length,
+      }))
+    );
+    check(
+      "16 tarjetas de posición con etiquetas Inicio / 1. e4 / 8. Qxd8",
+      cardInfo.length === 16 &&
+        cardInfo[0].label.trim() === "Inicio" &&
+        cardInfo[1].label.trim() === "1. e4" &&
+        cardInfo[15].label.trim() === "8. Qxd8" &&
+        cardInfo.every((card) => card.squares === 64),
+      JSON.stringify(cardInfo.map((card) => `${card.step}:${card.label.trim()}:${card.squares}`))
+    );
+    check(
+      "la tarjeta del paso actual (1) es la activa al abrir la rejilla",
+      JSON.stringify(await activeCards(page)) === JSON.stringify(["1"]),
+      JSON.stringify(await activeCards(page))
+    );
+
+    await page.click('#all-positions .position-card[data-step="0"]');
+    await waitForScrollSettle(page);
+    check(
+      "pulsar la tarjeta Inicio lleva el visor al paso 0 y la marca activa",
+      (await readText(page, "#current-move")) === "Posición inicial" &&
+        JSON.stringify(await activeCards(page)) === JSON.stringify(["0"]),
+      JSON.stringify(await activeCards(page))
+    );
+
+    await page.click('#all-positions .position-card[data-step="7"]');
+    await waitForScrollSettle(page);
+    const gridJump = await page.evaluate(() => ({
+      move: document.getElementById("current-move").textContent.trim(),
+      gridHidden: document.getElementById("all-positions").hidden,
+      activeCards: [...document.querySelectorAll("#all-positions [aria-current]")].map(
+        (el) => el.dataset.step
+      ),
+    }));
+    check(
+      "pulsar la tarjeta 7 salta a 4. Bc4, la marca activa y mantiene la rejilla abierta",
+      gridJump.move === "4. Bc4" &&
+        gridJump.gridHidden === false &&
+        JSON.stringify(gridJump.activeCards) === JSON.stringify(["7"]),
+      JSON.stringify(gridJump)
+    );
+    await shot(page, "positions-desktop.png");
+
+    await page.click('[data-action="toggle-all"]');
+    const closedToggle = await page.evaluate(() => {
+      const toggle = document.querySelector('[data-action="toggle-all"]');
+      return {
+        hidden: document.getElementById("all-positions").hidden,
+        expanded: toggle.getAttribute("aria-expanded"),
+        text: toggle.textContent.trim(),
+      };
+    });
+    check(
+      "el segundo clic colapsa la rejilla",
+      closedToggle.hidden === true &&
+        closedToggle.expanded === "false" &&
+        closedToggle.text === "Ver todas las posiciones",
+      JSON.stringify(closedToggle)
+    );
+
+    /* ---------- Changing gambit resets step and grid ---------- */
+    await page.click(".brand");
+    await waitForHome(page);
+    await page.click('[data-gambit-id="englund"]');
+    await waitForGambit(page, "Englund Gambit");
+    const englundReset = await page.evaluate(() => ({
+      move: document.getElementById("current-move").textContent.trim(),
+      gridHidden: document.getElementById("all-positions").hidden,
+      expanded: document.querySelector('[data-action="toggle-all"]').getAttribute("aria-expanded"),
+      toggleText: document.querySelector('[data-action="toggle-all"]').textContent.trim(),
+    }));
+    check(
+      "al entrar en otro gambit la rejilla queda colapsada y el paso vuelve a 1",
+      englundReset.move === "1. d4" &&
+        englundReset.gridHidden === true &&
+        englundReset.expanded === "false" &&
+        englundReset.toggleText === "Ver todas las posiciones",
+      JSON.stringify(englundReset)
+    );
+
+    /* ---------- Invalid routes and unknown id ---------- */
+    await page.evaluate(() => {
+      location.hash = "#/no-existe";
+    });
+    await waitForNotFound(page);
+    const notFound = await page.evaluate(() => {
+      const link = document.querySelector(".not-found a[href='#/']");
+      const main = document.getElementById("main");
+      return {
+        hash: location.hash,
+        title: document.title,
+        h1: document.querySelector(".not-found h1").textContent.trim(),
+        hasLink: Boolean(link),
+        activeId: document.activeElement && document.activeElement.id,
+        labelledBy: main && main.getAttribute("aria-labelledby"),
+      };
+    });
+    check(
+      "hash desconocido muestra .not-found con enlace a la home",
+      notFound.hash === "#/no-existe" &&
+        notFound.title === "Gambito no encontrado — Gambits" &&
+        notFound.h1 === "Gambito no encontrado" &&
+        notFound.hasLink === true &&
+        notFound.activeId === "main" &&
+        notFound.labelledBy === "not-found-title",
+      JSON.stringify(notFound)
+    );
+
+    // Return home first so the next not-found view cannot be the stale DOM from above.
+    await page.click(".not-found a[href='#/']");
+    await waitForHome(page);
+    await page.evaluate(() => {
+      location.hash = "#/gambito/no-existe";
+    });
+    await waitForNotFound(page);
+    const unknownGambit = await page.evaluate(() => {
+      const link = document.querySelector(".not-found a[href='#/']");
+      const main = document.getElementById("main");
+      return {
+        hash: location.hash,
+        title: document.title,
+        h1: document.querySelector(".not-found h1").textContent.trim(),
+        hasLink: Boolean(link),
+        activeId: document.activeElement && document.activeElement.id,
+        labelledBy: main && main.getAttribute("aria-labelledby"),
+        cards: document.querySelectorAll("#catalog .gambit-card").length,
+      };
+    });
+    check(
+      "id de gambit desconocido muestra .not-found",
+      unknownGambit.hash === "#/gambito/no-existe" &&
+        unknownGambit.title === "Gambito no encontrado — Gambits" &&
+        unknownGambit.h1 === "Gambito no encontrado" &&
+        unknownGambit.hasLink === true &&
+        unknownGambit.activeId === "main" &&
+        unknownGambit.labelledBy === "not-found-title" &&
+        unknownGambit.cards === 0,
+      JSON.stringify(unknownGambit)
+    );
+
+    await page.click(".not-found a[href='#/']");
+    await waitForHome(page);
+    const homeCards = await page.$$eval("#catalog .gambit-card", (els) => els.length);
+    check(
+      "el enlace de .not-found vuelve a la home con 8 fichas",
+      homeCards === 8 && (await page.evaluate(() => location.hash)) === "#/",
+      `fichas=${homeCards}`
+    );
+
+    /* ---------- Back/forward and home scroll restoration (mobile 390x600) ---------- */
+    await mobile.setViewportSize({ width: 390, height: 600 });
+    await mobile.goto(PAGE_URL);
+    await waitForHome(mobile);
+    await mobile.$eval("#catalog .gambit-card:last-child", (el) =>
+      el.scrollIntoView({ block: "center" })
+    );
+    await mobile.waitForTimeout(120);
+    const savedScroll = await mobile.evaluate(() => window.scrollY);
+    check("la home móvil se puede desplazar hasta la última ficha", savedScroll > 50, `scrollY=${savedScroll}`);
+
+    await mobile.click("#catalog .gambit-card:last-child");
+    await waitForGambit(mobile, "Scotch Gambit V2");
+    check(
+      "clic en la última ficha abre su detalle",
+      (await mobile.evaluate(() => location.hash)) === "#/gambito/scotch-v2"
+    );
+
+    await mobile.goBack();
+    await waitForHome(mobile);
+    await mobile
+      .waitForFunction(
+        (target) => Math.abs(window.scrollY - target) <= 2,
+        savedScroll,
+        { timeout: 2000 }
+      )
+      .catch(() => {});
+    const restoredScroll = await mobile.evaluate(() => window.scrollY);
+    check(
+      "Atrás restaura la posición de scroll de la home (±2 px)",
+      Math.abs(restoredScroll - savedScroll) <= 2,
+      `guardado=${savedScroll} restaurado=${restoredScroll}`
+    );
+
+    await mobile.goForward();
+    await waitForGambit(mobile, "Scotch Gambit V2");
+    check(
+      "Adelante vuelve al detalle de Scotch Gambit V2",
+      (await readText(mobile, "#current-move")) === "1. e4"
+    );
+
+    /* ---------- Mobile detail with grid open ---------- */
+    await mobile.setViewportSize({ width: 390, height: 844 });
+    await mobile.goto(PAGE_URL + "#/gambito/dama");
+    await waitForGambit(mobile, "Queen's Gambit");
+    await shot(mobile, "detail-mobile.png");
+    await mobile.click('[data-action="toggle-all"]');
+    await mobile.waitForSelector("#all-positions .position-card", { timeout: 5000 });
+    await shot(mobile, "positions-mobile.png");
+    const detailOverflow = await mobile.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+      gridHidden: document.getElementById("all-positions").hidden,
+    }));
+    check(
+      "detalle móvil con la rejilla abierta no desborda horizontalmente",
+      detailOverflow.gridHidden === false &&
+        detailOverflow.scrollWidth <= detailOverflow.innerWidth,
+      JSON.stringify(detailOverflow)
+    );
+    check("sin errores de consola en móvil", mobileErrors.length === 0, mobileErrors.join(" | "));
+    await mobile.close();
+
+    /* ---------- Empty catalog guard (mutates the page only; run last) ---------- */
+    await page.goto(PAGE_URL);
+    await waitForHome(page);
+    const errorsBeforeEmpty = errors.length;
+    await page.evaluate(() => {
+      window.GAMBITS.length = 0;
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    await page.waitForSelector(".empty-state", { timeout: 5000 });
+    await page.waitForTimeout(100);
+    const emptyState = await page.evaluate(() => ({
+      visible: Boolean(document.querySelector(".empty-state")),
+      cards: document.querySelectorAll(".gambit-card").length,
+      activeId: document.activeElement && document.activeElement.id,
+    }));
+    check(
+      "catálogo vacío muestra .empty-state sin errores nuevos",
+      emptyState.visible === true &&
+        emptyState.cards === 0 &&
+        errors.length === errorsBeforeEmpty,
+      JSON.stringify({ emptyState, newErrors: errors.slice(errorsBeforeEmpty) })
+    );
+  } catch (err) {
+    failures++;
+    console.error("FAIL  smoke interrumpido -> " + err.message);
+  }
+
+  check("sin errores de consola en escritorio", errors.length === 0, errors.join(" | "));
+  await browser.close();
+  process.exitCode = failures ? 1 : 0;
+})();

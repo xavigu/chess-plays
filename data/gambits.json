@@ -34,6 +34,29 @@
     "opening": "Apertura de peón de dama",
     "character": "arriesgado",
     "level": null,
+    "summary": "Las negras entregan el peón e y montan un mate rápido con ...Bxf2#. Es una trampa táctica muy concreta: las blancas deben calcular los intercambios y no jugar pasivo.",
+    "moves": [
+      { "san": "d4" },
+      { "san": "e5" },
+      { "san": "dxe5" },
+      { "san": "f6", "note": "2...f6 desafía el peón blanco de e5 y permite recuperar el centro con ...Nxf6." },
+      { "san": "exf6" },
+      { "san": "Nxf6" },
+      { "san": "Bg5" },
+      { "san": "Bc5" },
+      { "san": "Nf3" },
+      { "san": "Ne4" },
+      { "san": "Bxd8" },
+      { "san": "Bxf2#", "note": "6...Bxf2# da jaque mate: el alfil captura f2, apoya el ataque sobre el rey blanco y no puede evitarse." }
+    ]
+  },
+  {
+    "id": "englund-v2",
+    "name": "Englund Gambit V2",
+    "side": "black",
+    "opening": "Apertura de peón de dama",
+    "character": "arriesgado",
+    "level": null,
     "summary": "Las negras entregan el peón e y montan una celada con ...Qb4+ y ...Qxb2. Es un gambit arriesgado: si las blancas esquivan la trampa, quedan mejor.",
     "moves": [
       { "san": "d4" },

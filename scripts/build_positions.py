@@ -17,6 +17,7 @@ OUT_PATH = ROOT / "gambits.js"
 EXPECTED_IDS = (
     "halloween",
     "englund",
+    "englund-v2",
     "dama",
     "danes",
     "stafford",

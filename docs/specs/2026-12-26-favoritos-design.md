@@ -87,7 +87,7 @@ son favoritos y el filtro permite ver solo esos, combinado con el buscador exist
 - El filtro se aplica con `filterCatalog(gambits, { query, favoritesOnly, favorites })`:
   búsqueda por nombre existente y, si `favoritesOnly` está activo, pertenencia a
   favoritos; se conserva el orden del catálogo.
-- El contador sigue siendo `Mostrando X de 8 gambits`.
+- El contador sigue siendo `Mostrando X de 9 gambits`.
 - Sin resultados:
   - sin favoritos y con el filtro activo: «Todavía no hay gambits favoritos. Pulsa la
     estrella de cualquier gambit para añadirlo aquí.»;

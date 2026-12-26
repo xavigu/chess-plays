@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-25
 Estado: aprobado (2026-12-25)
-Actualización: 2026-12-26 — catálogo ampliado a 8 gambits (con Stafford, Tennison y dos versiones de Scotch), nombres visibles en inglés, líneas ampliadas con un cierre didáctico hasta jaque mate o ventaja material clara, buscador en vivo y favoritos locales. Especificación de favoritos: `docs/specs/2026-12-26-favoritos-design.md`.
+Actualización: 2026-12-26 — catálogo ampliado a 9 gambits (con Stafford, Tennison, dos versiones de Englund y dos versiones de Scotch), nombres visibles en inglés, líneas ampliadas con un cierre didáctico hasta jaque mate o ventaja material clara, buscador en vivo y favoritos locales. Especificación de favoritos: `docs/specs/2026-12-26-favoritos-design.md`.
 
 ## Intención y por qué
 
@@ -17,7 +17,7 @@ nivel.
 
 ## Objetivos
 
-- Home con un catálogo curado de 8 gambits: 7 gambits reales (5 de blancas y 2 de negras)
+- Home con un catálogo curado de 9 gambits: 8 gambits reales (5 de blancas y 3 de negras)
   y Queen's Gambit como caso especial.
 - Cada ficha muestra nombre, bando, apertura, carácter y una miniatura del tablero en la
   posición final de la secuencia.
@@ -191,29 +191,31 @@ hasta el cierre.
   (`clasico` → «Clásico», etc.).
 - Las notas son opcionales y van en el movimiento a cuyo paso pertenecen.
 
-### Inventario actual (8)
+### Inventario actual (9)
 
 | # | Gambit | Bando | Apertura | Línea principal | Carácter |
 |---|---|---|---|---|---|
 | 1 | Halloween Gambit | Blancas | Apertura de los cuatro caballos | `1.e4 e5 2.Nf3 Nc6 3.Nc3 Nf6 4.Nxe5 Nxe5 5.d4 Ng6 6.e5 Ng8 7.Bc4 d6 8.Qf3 dxe5 9.Qxf7#` | arriesgado |
-| 2 | Englund Gambit | Negras | Apertura de peón de dama | `1.d4 e5 2.dxe5 Nc6 3.Nf3 Qe7 4.Bf4 Qb4+ 5.Bd2 Qxb2 6.Nc3 Nb4 7.Rb1 Nxc2+ 8.Qxc2 Qxc2` | arriesgado |
-| 3 | Queen's Gambit | Blancas | Gambito de Dama aceptado | `1.d4 d5 2.c4 dxc4 3.Nf3 Nf6 4.e3 e6 5.Bxc4 c5 6.O-O b6 7.Qa4+ Nc6 8.Qxc6+ Qd7 9.Qxd7+ Bxd7` | especial |
-| 4 | Danish Gambit | Blancas | Apertura danesa | `1.e4 e5 2.d4 exd4 3.c3 dxc3 4.Bc4 cxb2 5.Bxb2 d5 6.Bxd5 Nf6 7.Bxf7+ Kxf7 8.Qxd8` | táctico |
-| 5 | Stafford Gambit | Negras | Defensa Petrov | `1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nc6 4.Nxc6 dxc6 5.Nc3 Bc5 6.Bc4 Ng4 7.O-O Qh4 8.g3 Qxh2#` | arriesgado |
-| 6 | Tennison Gambit | Blancas | Defensa escandinava | `1.e4 d5 2.Nf3 dxe4 3.Ne5 f6 4.Qh5+ g6 5.Bc4 gxh5 6.Bf7#` | arriesgado |
-| 7 | Scotch Gambit | Blancas | Apertura escocesa | `1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Ng5 h6 5.Nxf7 Kxf7 6.Bc4+ Ke8 7.Qh5+ Ke7 8.Qf7+ Kd6 9.Bf4+ Kc5 10.Qd5+ Kb6 11.Qb5#` | arriesgado |
-| 8 | Scotch Gambit V2 | Blancas | Apertura escocesa | `1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Bc4 Be7 5.c3 dxc3 6.Qd5 d6 7.Qxf7+ Kd7 8.Be6#` | táctico |
+| 2 | Englund Gambit | Negras | Apertura de peón de dama | `1.d4 e5 2.dxe5 f6 3.exf6 Nxf6 4.Bg5 Bc5 5.Nf3 Ne4 6.Bxd8 Bxf2#` | arriesgado |
+| 3 | Englund Gambit V2 | Negras | Apertura de peón de dama | `1.d4 e5 2.dxe5 Nc6 3.Nf3 Qe7 4.Bf4 Qb4+ 5.Bd2 Qxb2 6.Nc3 Nb4 7.Rb1 Nxc2+ 8.Qxc2 Qxc2` | arriesgado |
+| 4 | Queen's Gambit | Blancas | Gambito de Dama aceptado | `1.d4 d5 2.c4 dxc4 3.Nf3 Nf6 4.e3 e6 5.Bxc4 c5 6.O-O b6 7.Qa4+ Nc6 8.Qxc6+ Qd7 9.Qxd7+ Bxd7` | especial |
+| 5 | Danish Gambit | Blancas | Apertura danesa | `1.e4 e5 2.d4 exd4 3.c3 dxc3 4.Bc4 cxb2 5.Bxb2 d5 6.Bxd5 Nf6 7.Bxf7+ Kxf7 8.Qxd8` | táctico |
+| 6 | Stafford Gambit | Negras | Defensa Petrov | `1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nc6 4.Nxc6 dxc6 5.Nc3 Bc5 6.Bc4 Ng4 7.O-O Qh4 8.g3 Qxh2#` | arriesgado |
+| 7 | Tennison Gambit | Blancas | Defensa escandinava | `1.e4 d5 2.Nf3 dxe4 3.Ne5 f6 4.Qh5+ g6 5.Bc4 gxh5 6.Bf7#` | arriesgado |
+| 8 | Scotch Gambit | Blancas | Apertura escocesa | `1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Ng5 h6 5.Nxf7 Kxf7 6.Bc4+ Ke8 7.Qh5+ Ke7 8.Qf7+ Kd6 9.Bf4+ Kc5 10.Qd5+ Kb6 11.Qb5#` | arriesgado |
+| 9 | Scotch Gambit V2 | Blancas | Apertura escocesa | `1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Bc4 Be7 5.c3 dxc3 6.Qd5 d6 7.Qxf7+ Kd7 8.Be6#` | táctico |
 
 - Las líneas conservan la apertura aceptada y añaden una continuación didáctica de
   *happy path* hasta un cierre claro: jaque mate del bando del gambit o ventaja material
   de al menos +3 con captura final. Tienen entre 9 y 60 movimientos; cualquier ajuste se
   valida con `python-chess`.
-- Cierres actuales: Halloween, Stafford, Tennison, Scotch Gambit y Scotch Gambit V2 dan
-  jaque mate; Englund gana la dama tras el cambio de caballo por dos peones (+7);
+- Cierres actuales: Halloween, Englund Gambit, Stafford, Tennison, Scotch Gambit y
+  Scotch Gambit V2 dan jaque mate; Englund Gambit V2 gana la dama tras el cambio de
+  caballo por dos peones (+7);
   Queen's Gambit cambia damas y queda con una pieza limpia de ventaja (+3); Danish gana
   la dama (+6).
-- Orden en la home: el fijado en `EXPECTED_IDS` (`halloween`, `englund`, `dama`,
-  `danes`, `stafford`, `tennison`, `scotch`, `scotch-v2`), que refleja el orden solicitado.
+- Orden en la home: el fijado en `EXPECTED_IDS` (`halloween`, `englund`, `englund-v2`,
+  `dama`, `danes`, `stafford`, `tennison`, `scotch`, `scotch-v2`), que refleja el orden solicitado.
 - Queen's Gambit lleva el carácter «especial» y una nota visible que aclara que no es
   un sacrificio real de peón: el peón de c4 se recupera.
 
@@ -242,7 +244,7 @@ hasta el cierre.
     del gambit. Varias palabras separadas por espacios se combinan con AND. No busca por
     apertura, bando, carácter, resumen, jugadas ni notación.
   - Las fichas que no coinciden se ocultan con `hidden`; el contador `role="status"`
-    muestra `Mostrando X de 8 gambits`.
+    muestra `Mostrando X de 9 gambits`.
   - Si no hay coincidencias se muestra un aviso con el texto buscado. El botón de limpiar
     (44×44 px, `aria-label="Limpiar búsqueda"`) vacía el campo, restaura todas las fichas y
     devuelve el foco al input; `Escape` hace lo mismo y también se puede borrar a mano.
@@ -346,7 +348,7 @@ Comportamiento:
 ### Verificación
 
 - `scripts/verify_data.py` (sin pytest, solo `python-chess` y librería estándar):
-  - 8 gambits, ids únicos y válidos, campos obligatorios y valores permitidos;
+  - 9 gambits, ids únicos y válidos, campos obligatorios y valores permitidos;
   - cada SAN es legal desde la posición inicial y `from`/`to` coinciden con la jugada;
   - `gambits.js` coincide con lo generado desde `data/gambits.json`;
   - notas solo en movimientos existentes, con longitud razonable;

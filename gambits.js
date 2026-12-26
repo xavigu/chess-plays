@@ -144,6 +144,108 @@ window.GAMBITS = [
     "opening": "Apertura de peón de dama",
     "character": "arriesgado",
     "level": null,
+    "summary": "Las negras entregan el peón e y montan un mate rápido con ...Bxf2#. Es una trampa táctica muy concreta: las blancas deben calcular los intercambios y no jugar pasivo.",
+    "steps": [
+      {
+        "san": null,
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "from": null,
+        "to": null,
+        "note": null
+      },
+      {
+        "san": "d4",
+        "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+        "from": "d2",
+        "to": "d4",
+        "note": null
+      },
+      {
+        "san": "e5",
+        "fen": "rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+        "from": "e7",
+        "to": "e5",
+        "note": null
+      },
+      {
+        "san": "dxe5",
+        "fen": "rnbqkbnr/pppp1ppp/8/4P3/8/8/PPP1PPPP/RNBQKBNR b KQkq - 0 2",
+        "from": "d4",
+        "to": "e5",
+        "note": null
+      },
+      {
+        "san": "f6",
+        "fen": "rnbqkbnr/pppp2pp/5p2/4P3/8/8/PPP1PPPP/RNBQKBNR w KQkq - 0 3",
+        "from": "f7",
+        "to": "f6",
+        "note": "2...f6 desafía el peón blanco de e5 y permite recuperar el centro con ...Nxf6."
+      },
+      {
+        "san": "exf6",
+        "fen": "rnbqkbnr/pppp2pp/5P2/8/8/8/PPP1PPPP/RNBQKBNR b KQkq - 0 3",
+        "from": "e5",
+        "to": "f6",
+        "note": null
+      },
+      {
+        "san": "Nxf6",
+        "fen": "rnbqkb1r/pppp2pp/5n2/8/8/8/PPP1PPPP/RNBQKBNR w KQkq - 0 4",
+        "from": "g8",
+        "to": "f6",
+        "note": null
+      },
+      {
+        "san": "Bg5",
+        "fen": "rnbqkb1r/pppp2pp/5n2/6B1/8/8/PPP1PPPP/RN1QKBNR b KQkq - 1 4",
+        "from": "c1",
+        "to": "g5",
+        "note": null
+      },
+      {
+        "san": "Bc5",
+        "fen": "rnbqk2r/pppp2pp/5n2/2b3B1/8/8/PPP1PPPP/RN1QKBNR w KQkq - 2 5",
+        "from": "f8",
+        "to": "c5",
+        "note": null
+      },
+      {
+        "san": "Nf3",
+        "fen": "rnbqk2r/pppp2pp/5n2/2b3B1/8/5N2/PPP1PPPP/RN1QKB1R b KQkq - 3 5",
+        "from": "g1",
+        "to": "f3",
+        "note": null
+      },
+      {
+        "san": "Ne4",
+        "fen": "rnbqk2r/pppp2pp/8/2b3B1/4n3/5N2/PPP1PPPP/RN1QKB1R w KQkq - 4 6",
+        "from": "f6",
+        "to": "e4",
+        "note": null
+      },
+      {
+        "san": "Bxd8",
+        "fen": "rnbBk2r/pppp2pp/8/2b5/4n3/5N2/PPP1PPPP/RN1QKB1R b KQkq - 0 6",
+        "from": "g5",
+        "to": "d8",
+        "note": null
+      },
+      {
+        "san": "Bxf2#",
+        "fen": "rnbBk2r/pppp2pp/8/8/4n3/5N2/PPP1PbPP/RN1QKB1R w KQkq - 0 7",
+        "from": "c5",
+        "to": "f2",
+        "note": "6...Bxf2# da jaque mate: el alfil captura f2, apoya el ataque sobre el rey blanco y no puede evitarse."
+      }
+    ]
+  },
+  {
+    "id": "englund-v2",
+    "name": "Englund Gambit V2",
+    "side": "black",
+    "opening": "Apertura de peón de dama",
+    "character": "arriesgado",
+    "level": null,
     "summary": "Las negras entregan el peón e y montan una celada con ...Qb4+ y ...Qxb2. Es un gambit arriesgado: si las blancas esquivan la trampa, quedan mejor.",
     "steps": [
       {

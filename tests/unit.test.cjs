@@ -408,22 +408,23 @@ test("moveLabelForStep usa Inicio y la notación de cada paso", () => {
   assert.equal(logic.moveLabelForStep(GAMBIT, 2), "1... e5");
 });
 
-test("los 8 gambits generados producen tableros válidos en todos sus pasos", () => {
+test("los 9 gambits generados producen tableros válidos en todos sus pasos", () => {
   const code = fs.readFileSync(path.join(__dirname, "..", "gambits.js"), "utf8");
   const sandbox = { window: {} };
   vm.runInNewContext(code, sandbox);
   const gambits = sandbox.window.GAMBITS;
 
-  assert.equal(gambits.length, 8);
+  assert.equal(gambits.length, 9);
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.id),
-    ["halloween", "englund", "dama", "danes", "stafford", "tennison", "scotch", "scotch-v2"]
+    ["halloween", "englund", "englund-v2", "dama", "danes", "stafford", "tennison", "scotch", "scotch-v2"]
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.name),
     [
       "Halloween Gambit",
       "Englund Gambit",
+      "Englund Gambit V2",
       "Queen's Gambit",
       "Danish Gambit",
       "Stafford Gambit",
@@ -434,15 +435,15 @@ test("los 8 gambits generados producen tableros válidos en todos sus pasos", ()
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.steps.length - 1),
-    [17, 16, 18, 15, 16, 11, 21, 15]
+    [17, 12, 16, 18, 15, 16, 11, 21, 15]
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.steps[gambit.steps.length - 1].san),
-    ["Qxf7#", "Qxc2", "Bxd7", "Qxd8", "Qxh2#", "Bf7#", "Qb5#", "Be6#"]
+    ["Qxf7#", "Bxf2#", "Qxc2", "Bxd7", "Qxd8", "Qxh2#", "Bf7#", "Qb5#", "Be6#"]
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => logic.gambitOutcome(gambit).label),
-    ["Jaque", "Ventaja", "Ventaja", "Ventaja", "Jaque", "Jaque", "Jaque", "Jaque"]
+    ["Jaque", "Jaque", "Ventaja", "Ventaja", "Ventaja", "Jaque", "Jaque", "Jaque", "Jaque"]
   );
   for (const gambit of gambits) {
     for (let step = 0; step < gambit.steps.length; step += 1) {

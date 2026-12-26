@@ -115,6 +115,70 @@ test("filterGambits busca solo por el nombre del gambit", () => {
   assert.notEqual(logic.filterGambits(gambits, ""), gambits);
 });
 
+test("parseFavorites valida JSON, duplicados e ids desconocidos", () => {
+  const valid = ["danes", "scotch"];
+  assert.deepEqual(logic.parseFavorites('["danes","scotch"]', valid), ["danes", "scotch"]);
+  assert.deepEqual(logic.parseFavorites('["danes","danes","nope",42,"",null]', valid), ["danes"]);
+  assert.deepEqual(logic.parseFavorites("not json", valid), []);
+  assert.deepEqual(logic.parseFavorites('{"danes":true}', valid), []);
+  assert.deepEqual(logic.parseFavorites(null, valid), []);
+  assert.deepEqual(logic.parseFavorites('["nope"]', valid), []);
+  assert.deepEqual(logic.parseFavorites(["scotch", "danes"], valid), ["scotch", "danes"]);
+  assert.deepEqual(logic.parseFavorites('["a","b"]'), ["a", "b"]);
+  assert.deepEqual(logic.parseFavorites('["a","a",""]'), ["a"]);
+});
+
+test("toggleFavorite alterna sin mutar e isFavorite comprueba pertenencia", () => {
+  const original = ["danes"];
+  const added = logic.toggleFavorite(original, "scotch");
+  assert.deepEqual(original, ["danes"]);
+  assert.deepEqual(added, ["danes", "scotch"]);
+  const removed = logic.toggleFavorite(added, "danes");
+  assert.deepEqual(removed, ["scotch"]);
+  assert.notEqual(added, removed);
+  assert.deepEqual(logic.toggleFavorite(null, "danes"), ["danes"]);
+  assert.deepEqual(logic.toggleFavorite(undefined, "danes"), ["danes"]);
+  assert.deepEqual(logic.toggleFavorite(original, ""), ["danes"]);
+  assert.equal(logic.isFavorite(["danes"], "danes"), true);
+  assert.equal(logic.isFavorite(["danes"], "scotch"), false);
+  assert.equal(logic.isFavorite(null, "danes"), false);
+});
+
+test("filterCatalog combina búsqueda y favoritos conservando el orden", () => {
+  const gambits = [
+    { id: "halloween", name: "Halloween Gambit" },
+    { id: "scotch", name: "Scotch Gambit" },
+    { id: "scotch-v2", name: "Scotch Gambit V2" },
+    { id: "danes", name: "Danish Gambit" },
+  ];
+  const ids = (options) => logic.filterCatalog(gambits, options).map((g) => g.id);
+  assert.deepEqual(ids({}), ["halloween", "scotch", "scotch-v2", "danes"]);
+  assert.deepEqual(
+    ids({ query: "", favoritesOnly: false, favorites: ["scotch"] }),
+    ["halloween", "scotch", "scotch-v2", "danes"]
+  );
+  assert.deepEqual(
+    ids({ query: "", favoritesOnly: true, favorites: ["danes", "scotch"] }),
+    ["scotch", "danes"]
+  );
+  assert.deepEqual(
+    ids({ query: "", favoritesOnly: true, favorites: new Set(["danes", "scotch"]) }),
+    ["scotch", "danes"]
+  );
+  assert.deepEqual(
+    ids({ query: "scotch", favoritesOnly: true, favorites: ["danes", "scotch"] }),
+    ["scotch"]
+  );
+  assert.deepEqual(
+    ids({ query: "gambit", favoritesOnly: true, favorites: ["scotch-v2", "halloween"] }),
+    ["halloween", "scotch-v2"]
+  );
+  assert.deepEqual(ids({ query: "scotch", favoritesOnly: true, favorites: [] }), []);
+  assert.deepEqual(ids({ query: "scotch", favoritesOnly: true, favorites: ["nope"] }), []);
+  assert.deepEqual(ids({ query: "zzz", favoritesOnly: true, favorites: ["scotch"] }), []);
+  assert.deepEqual(logic.filterCatalog(null, { favoritesOnly: true, favorites: ["scotch"] }), []);
+});
+
 test("formatMoveLabel numera blancas y negras", () => {
   assert.equal(logic.formatMoveLabel(1, "e4"), "1. e4");
   assert.equal(logic.formatMoveLabel(2, "e5"), "1... e5");

@@ -4,12 +4,14 @@
 
   const {
     SIDE_LABEL,
-    CHARACTER_LABEL,
     LEVEL_LABEL,
     escapeHtml,
     parseRoute,
     getGambit,
-    filterGambits,
+    parseFavorites,
+    toggleFavorite,
+    isFavorite,
+    filterCatalog,
     formatMoveLabel,
     gambitOutcome,
     describeStep,
@@ -20,6 +22,7 @@
 
   const HOME_TITLE = "Gambits — Recopilatorio visual de gambits de ajedrez";
   const NOT_FOUND_TITLE = "Gambito no encontrado — Gambits";
+  const FAVORITES_KEY = "gambits:favorites:v1";
   const main = document.getElementById("main");
 
   const state = {
@@ -29,6 +32,8 @@
     stepIndex: 0,
     showAll: false,
     searchQuery: "",
+    favoritesOnly: false,
+    favorites: loadFavorites(),
   };
 
   let homeScroll = 0;
@@ -36,6 +41,27 @@
 
   function getGambits() {
     return Array.isArray(window.GAMBITS) ? window.GAMBITS : [];
+  }
+
+  function loadFavorites() {
+    try {
+      const raw = window.localStorage.getItem(FAVORITES_KEY);
+      if (raw == null) return [];
+      const ids = getGambits().map((gambit) => gambit && gambit.id);
+      return parseFavorites(raw, ids);
+    } catch (err) {
+      return [];
+    }
+  }
+
+  // Persist favourites; storage may throw (private mode, opaque file:// origin, quota),
+  // in which case favourites keep working in memory for this session.
+  function persistFavorites() {
+    try {
+      window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(state.favorites));
+    } catch (err) {
+      /* in-memory only */
+    }
   }
 
   function stepsOf(gambit) {
@@ -55,14 +81,6 @@
     return { key, label: SIDE_LABEL[key] };
   }
 
-  function characterInfo(gambit) {
-    const known = Object.prototype.hasOwnProperty.call(CHARACTER_LABEL, gambit.character);
-    return {
-      key: known ? gambit.character : "otro",
-      label: known ? CHARACTER_LABEL[gambit.character] : String(gambit.character || ""),
-    };
-  }
-
   function levelInfo(level) {
     if (level && Object.prototype.hasOwnProperty.call(LEVEL_LABEL, level)) {
       return { key: level, label: LEVEL_LABEL[level] };
@@ -72,7 +90,6 @@
 
   function tagsMarkup(gambit) {
     const side = sideInfo(gambit);
-    const character = characterInfo(gambit);
     const level = levelInfo(gambit.level);
     const outcome = gambitOutcome(gambit);
     const levelTag = level ? `<span class="tag tag--level">${escapeHtml(level.label)}</span>` : "";
@@ -81,25 +98,60 @@
       : "";
     return (
       `<span class="tag tag--side tag--side-${side.key}">${escapeHtml(side.label)}</span>` +
-      `<span class="tag tag--character tag--character-${character.key}">${escapeHtml(character.label)}</span>` +
       levelTag +
       outcomeTag
     );
+  }
+
+  function starIconMarkup(className) {
+    return (
+      `<svg class="${escapeHtml(className)}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="1em" height="1em">` +
+      `<path d="M12 2.5l2.9 6 6.6.9-4.8 4.5 1.1 6.6L12 17.4l-5.9 3.1 1.1-6.6L2.5 9.4l6.6-.9z" />` +
+      `</svg>`
+    );
+  }
+
+  function favoriteButtonMarkup(gambit) {
+    const isFav = isFavorite(state.favorites, gambit.id);
+    const title = isFav ? "Quitar de favoritos" : "Añadir a favoritos";
+    return (
+      `<button type="button" class="favorite-toggle" data-action="toggle-favorite" data-gambit-id="${escapeHtml(gambit.id)}" aria-pressed="${isFav ? "true" : "false"}" aria-label="Favorito: ${escapeHtml(gambit.name)}" title="${escapeHtml(title)}">` +
+      `${starIconMarkup("favorite-toggle__icon")}` +
+      `</button>`
+    );
+  }
+
+  function updateFavoriteButton(button, gambitId) {
+    if (!button) return;
+    const gambit = getGambit(getGambits(), gambitId);
+    const isFav = Boolean(gambit) && isFavorite(state.favorites, gambitId);
+    button.setAttribute("aria-pressed", isFav ? "true" : "false");
+    button.setAttribute("title", isFav ? "Quitar de favoritos" : "Añadir a favoritos");
+  }
+
+  function toggleFavoriteById(gambitId, button) {
+    const gambit = getGambit(getGambits(), gambitId);
+    if (!gambit) return;
+    const card = button ? button.closest(".gambit-card") : null;
+    const hadFocus = Boolean(button && document.activeElement === button);
+    state.favorites = toggleFavorite(state.favorites, gambit.id);
+    persistFavorites();
+    document.querySelectorAll('[data-action="toggle-favorite"][data-gambit-id="' + escapeHtml(gambit.id) + '"]').forEach((el) => updateFavoriteButton(el, gambit.id));
+    if (state.view === "home") {
+      updateCatalog(state.searchQuery);
+      if (state.favoritesOnly && hadFocus && card && card.hidden) {
+        const filter = main.querySelector('[data-action="toggle-favorites-only"]');
+        if (filter) filter.focus();
+      }
+    }
   }
 
   function renderHomeCard(gambit) {
     const steps = stepsOf(gambit);
     const last = steps[steps.length - 1];
     const side = sideInfo(gambit);
-    const character = characterInfo(gambit);
-    const level = levelInfo(gambit.level);
-    const outcome = gambitOutcome(gambit);
     const moves = Math.max(0, steps.length - 1);
     const finalMove = last ? formatMoveLabel(steps.length - 1, last.san) : "";
-    const levelPart = level ? `, ${level.label}` : "";
-    const outcomePart = outcome ? `, ${outcome.label}` : "";
-    const cardLabel =
-      `${gambit.name}, ${side.label}, ${gambit.opening}, ${character.label}${levelPart}${outcomePart}, ${movementText(moves)}`;
     const board = last
       ? renderBoard({
           fen: last.fen,
@@ -112,10 +164,15 @@
       : "";
 
     return (
-      `<a class="gambit-card" data-gambit-id="${escapeHtml(gambit.id)}" href="#/gambito/${encodeURIComponent(gambit.id)}" aria-label="${escapeHtml(cardLabel)}">` +
+      `<article class="gambit-card" data-gambit-id="${escapeHtml(gambit.id)}">` +
       `<div class="gambit-card__board">${board}</div>` +
       `<div class="gambit-card__body">` +
-      `<h2 class="gambit-card__name">${escapeHtml(gambit.name)}</h2>` +
+      `<div class="gambit-card__heading">` +
+      `<h2 class="gambit-card__name">` +
+      `<a class="gambit-card__link" href="#/gambito/${encodeURIComponent(gambit.id)}">${escapeHtml(gambit.name)}</a>` +
+      `</h2>` +
+      `${favoriteButtonMarkup(gambit)}` +
+      `</div>` +
       `<p class="gambit-card__meta">` +
       `<span>${escapeHtml(side.label)} · ${escapeHtml(gambit.opening)}</span>` +
       `<span class="gambit-card__count">${movementText(moves)}</span>` +
@@ -123,14 +180,20 @@
       `<div class="gambit-card__tags">${tagsMarkup(gambit)}</div>` +
       `<p class="gambit-card__summary">${escapeHtml(gambit.summary)}</p>` +
       `</div>` +
-      `</a>`
+      `</article>`
     );
   }
 
-  function updateHomeSearch(query) {
+  function updateCatalog(query) {
     if (state.view !== "home") return;
     const all = getGambits();
-    const matchingIds = new Set(filterGambits(all, query).map((gambit) => gambit.id));
+    const matchingIds = new Set(
+      filterCatalog(all, {
+        query,
+        favoritesOnly: state.favoritesOnly,
+        favorites: state.favorites,
+      }).map((gambit) => gambit.id)
+    );
     let visibleCount = 0;
     main.querySelectorAll("#catalog .gambit-card").forEach((card) => {
       const show = matchingIds.has(card.dataset.gambitId);
@@ -146,15 +209,26 @@
     const empty = document.getElementById("search-empty");
     if (empty) {
       const trimmed = String(query == null ? "" : query).trim();
-      const noResults = visibleCount === 0 && trimmed !== "";
+      const noResults = visibleCount === 0 && (trimmed !== "" || state.favoritesOnly);
       empty.hidden = !noResults;
-      empty.textContent = noResults ? `No hay gambits que coincidan con «${trimmed}».` : "";
+      if (!noResults) {
+        empty.textContent = "";
+      } else if (state.favoritesOnly && state.favorites.length === 0) {
+        empty.textContent = "Todavía no hay gambits favoritos. Pulsa la estrella de cualquier gambit para añadirlo aquí.";
+      } else if (trimmed !== "" && state.favoritesOnly) {
+        empty.textContent = `No hay gambits favoritos que coincidan con «${trimmed}».`;
+      } else if (trimmed !== "") {
+        empty.textContent = `No hay gambits que coincidan con «${trimmed}».`;
+      }
     }
 
     const clear = main.querySelector('[data-action="clear-search"]');
     if (clear) {
       clear.hidden = String(query == null ? "" : query) === "";
     }
+
+    const filter = main.querySelector('[data-action="toggle-favorites-only"]');
+    if (filter) filter.setAttribute("aria-pressed", String(state.favoritesOnly));
   }
 
   function renderHome() {
@@ -194,10 +268,15 @@
       `</div>` +
       `<p id="search-status" class="catalog-search__status" role="status" aria-live="polite"></p>` +
       `</div>` +
+      `<div class="catalog-filters">` +
+      `<button type="button" class="filter-toggle" data-action="toggle-favorites-only" aria-pressed="${state.favoritesOnly ? "true" : "false"}" aria-controls="catalog">` +
+      `${starIconMarkup("filter-toggle__icon")}<span>Solo favoritos</span>` +
+      `</button>` +
+      `</div>` +
       `<div id="catalog" class="catalog-grid">${cards}</div>` +
       `<p id="search-empty" class="search-empty" hidden></p>` +
       `</section>`;
-    updateHomeSearch(state.searchQuery);
+    updateCatalog(state.searchQuery);
   }
 
   function renderMoves(gambit) {
@@ -256,7 +335,7 @@
     const steps = stepsOf(gambit);
     const moves = Math.max(0, steps.length - 1);
     const specialNote =
-      gambit.character === "especial"
+      gambit.id === "dama"
         ? `<p class="special-note"><strong>Caso especial:</strong> no es un sacrificio real de peón: el peón de c4 se recupera, aunque el nombre se conserva.</p>`
         : "";
 
@@ -265,7 +344,10 @@
       `<article class="detail" data-gambit-id="${escapeHtml(gambit.id)}">` +
       `<a class="back-link" href="#/"><span aria-hidden="true">←</span> Todos los gambits</a>` +
       `<header class="detail__header">` +
+      `<div class="detail__title-row">` +
       `<h1 id="gambit-title">${escapeHtml(gambit.name)}</h1>` +
+      `${favoriteButtonMarkup(gambit)}` +
+      `</div>` +
       `<div class="tag-row">${tagsMarkup(gambit)}</div>` +
       `<p class="detail__meta">${escapeHtml(gambit.opening)} · <span id="gambit-movements">${movementText(moves)}</span></p>` +
       `<p id="gambit-summary" class="detail__summary">${escapeHtml(gambit.summary)}</p>` +
@@ -453,7 +535,7 @@
     const target = event.target instanceof Element ? event.target : null;
     if (state.view !== "home" || !target || target.id !== "gambit-search") return;
     state.searchQuery = target.value;
-    updateHomeSearch(state.searchQuery);
+    updateCatalog(state.searchQuery);
   });
 
   main.addEventListener("keydown", (event) => {
@@ -463,7 +545,7 @@
     event.preventDefault();
     target.value = "";
     state.searchQuery = "";
-    updateHomeSearch("");
+    updateCatalog("");
   });
 
   main.addEventListener("click", (event) => {
@@ -492,7 +574,16 @@
           input.focus();
         }
         state.searchQuery = "";
-        updateHomeSearch("");
+        updateCatalog("");
+        return;
+      }
+      if (action === "toggle-favorite") {
+        toggleFavoriteById(actionButton.dataset.gambitId, actionButton);
+        return;
+      }
+      if (action === "toggle-favorites-only") {
+        state.favoritesOnly = !state.favoritesOnly;
+        updateCatalog(state.searchQuery);
         return;
       }
     }

@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-25
 Estado: aprobado (2026-12-25)
-Actualización: 2026-12-26 — catálogo ampliado a 8 gambits (con Stafford, Tennison y dos versiones de Scotch), nombres visibles en inglés, líneas ampliadas con un cierre didáctico hasta jaque mate o ventaja material clara y buscador en vivo en la home.
+Actualización: 2026-12-26 — catálogo ampliado a 8 gambits (con Stafford, Tennison y dos versiones de Scotch), nombres visibles en inglés, líneas ampliadas con un cierre didáctico hasta jaque mate o ventaja material clara, buscador en vivo y favoritos locales. Especificación de favoritos: `docs/specs/2026-12-26-favoritos-design.md`.
 
 ## Intención y por qué
 
@@ -23,6 +23,8 @@ nivel.
   posición final de la secuencia.
 - La home incluye un buscador de texto en vivo que filtra las fichas por el nombre del
   gambit.
+- Cada ficha y el detalle permiten marcar/desmarcar favoritos. Los favoritos persisten
+  con `localStorage` y la home incluye el filtro combinado «Solo favoritos».
 - Al pulsar una ficha se abre el gambit con un tablero grande que se recorre movimiento a
   movimiento: anterior/siguiente, teclado, lista de jugadas clicable y, en las jugadas
   clave, una nota breve.
@@ -39,9 +41,10 @@ nivel.
   captura final (9–60 movimientos).
 - No hay evaluación de motor ni partidas completas; la ventaja se comprueba solo por
   material.
-- No hay reproducción automática, puzzles, favoritos, cuentas ni progreso.
-- No hay filtros por etiquetas, paginación ni búsqueda por jugadas o variantes; el
-  buscador de la home es un filtro de texto en vivo sobre el nombre del gambit.
+- No hay reproducción automática, puzzles, cuentas ni sincronización de progreso.
+- No hay filtros por etiquetas, ordenación por favoritos, paginación ni búsqueda por
+  jugadas o variantes. Los favoritos son locales al navegador y el buscador/filtro de la
+  home operan solo sobre el nombre y la pertenencia a favoritos.
 - No se asignan niveles todavía: el campo existe y la interfaz lo mostrará cuando tenga
   valor, pero en esta versión queda vacío.
 - No es una enciclopedia exhaustiva ni una app publicada; es de uso local.
@@ -223,11 +226,16 @@ hasta el cierre.
     gambit y con el último movimiento resaltado;
   - nombre del gambit;
   - «Blancas · Apertura de los cuatro caballos» (o «Negras · …»);
-  - etiqueta de carácter y, si algún día tiene valor, de nivel;
+  - etiqueta de nivel si algún día tiene valor;
   - etiqueta de resultado de la línea: **Jaque** si la posición final es jaque mate del
     bando del gambit, o **Ventaja** si le deja al menos +3 de material;
-  - el número real de movimientos de la línea (por ejemplo, «17 movimientos»).
-- Hover y foco visibles; la ficha entera es clicable y accesible por teclado.
+  - el número real de movimientos de la línea (por ejemplo, «17 movimientos»);
+  - una estrella real de 44×44 px como hermana del enlace estirado del nombre, con
+    `aria-pressed`, estado relleno/hueco y título dinámico.
+- Hover y foco visibles; el nombre enlaza al detalle sin anidar elementos interactivos.
+- Debajo del buscador hay «Solo favoritos», un botón de 44 px que combina el filtro local
+  con la búsqueda. Se conservan los mensajes vacíos exactos y el filtro vuelve a inactivo
+  al recargar.
 - Encima de la rejilla hay un buscador con etiqueta «Buscar» y un botón de limpiar «×»
   dentro del campo, visible solo cuando hay texto.
   - Filtra en vivo al escribir, sin distinguir mayúsculas ni acentos, solo por el nombre
@@ -250,9 +258,9 @@ home.
 Contenido, en este orden:
 
 1. Enlace «← Todos los gambits».
-2. Cabecera: nombre, etiquetas de bando y carácter, apertura, número de movimientos y
-   `summary` (una o dos frases sobre la idea del gambit). Si `character === "especial"`, la
-   aclaración correspondiente.
+2. Cabecera: nombre y estrella de favorito en la misma fila, etiqueta de bando,
+   apertura, número de movimientos y `summary` (una o dos frases sobre la idea del
+   gambit). Si `character === "especial"`, la aclaración correspondiente.
 3. Visor: tablero grande + panel de la jugada actual.
    - El panel muestra la notación del movimiento actual (o «Posición inicial» en el paso 0)
      y debajo la nota solo si ese paso tiene una; si no tiene, no deja un hueco grande.
@@ -352,6 +360,10 @@ Comportamiento:
     coincidencias, actualiza el contador, muestra aviso sin resultados, tiene un botón de
     limpiar visible solo con texto que vacía la búsqueda y enfoca el campo (también en
     móvil), se vacía con `Escape`, persiste al volver del detalle y no desborda;
+  - las estrellas marcan/desmarcan favoritos en home y detalle sin navegar, persisten tras
+    recarga y usan `gambits:favorites:v1`; datos corruptos o bloqueados no rompen la app;
+  - «Solo favoritos» combina con la búsqueda, conserva el foco al ocultar tarjetas y muestra
+    los estados vacíos exactos; el filtro se reinicia al recargar;
   - clic en una ficha abre el detalle en el paso 1;
   - siguiente/anterior, teclado (`←`, `→`, `Inicio`, `Fin`) y salto desde la lista cambian
     el paso, la notación, el resaltado y las notas;

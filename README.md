@@ -7,7 +7,10 @@ Incluye 7 gambits reales (5 de blancas y 2 de negras) y Queen's Gambit como caso
 ## Uso
 
 1. Abre `04-chess/index.html` con doble clic. No hace falta servidor, build, `npm install` ni conexión a red.
-2. En la home, pulsa una ficha para abrir su detalle. La ficha entera es un enlace. Cada ficha muestra sus pills de bando, carácter y resultado de la línea: **Jaque** si termina en jaque mate del bando del gambit, o **Ventaja** si termina con al menos +3 de material para ese bando.
+2. En la home, pulsa una ficha para abrir su detalle. La ficha entera es un enlace. Cada ficha muestra sus pills de bando y resultado de la línea: **Jaque** si termina en jaque mate del bando del gambit, o **Ventaja** si termina con al menos +3 de material para ese bando. Ya no se muestran las categorías de tipo (arriesgado, táctico, etc.).
+   - La estrella junto al nombre marca el gambit como favorito. Pulsarla cambia su estado sin abrir el detalle; la estrella rellena indica favorito y la hueca, no favorito.
+   - Los favoritos se guardan solo en este navegador con la clave `gambits:favorites:v1`. Si `localStorage` está bloqueado o falla, siguen funcionando en memoria durante la sesión. Se ignoran datos corruptos, duplicados y ids desconocidos.
+   - El botón **Solo favoritos** filtra la home junto con el buscador por nombre. El filtro se mantiene al entrar y volver de un detalle, pero vuelve a inactivo al recargar. Si no hay favoritos muestra «Todavía no hay gambits favoritos. Pulsa la estrella de cualquier gambit para añadirlo aquí.»; si hay favoritos pero ninguno coincide con una búsqueda, muestra «No hay gambits favoritos que coincidan con «<texto>».»
    - El buscador de la home filtra las fichas en vivo por el nombre del gambit, sin distinguir mayúsculas ni acentos. Varias palabras se combinan (por ejemplo, `scotch v2`). No busca por apertura, bando, carácter, resumen ni jugadas. El contador indica cuántas quedan visibles, un aviso sustituye a la rejilla si no hay coincidencias y el botón `×` del campo o `Escape` vacían la búsqueda. El botón de limpiar solo aparece cuando hay texto y devuelve el foco al campo.
    - La búsqueda se mantiene al entrar en un detalle y volver a la home; no se guarda en la URL ni al recargar.
 3. En el detalle:
@@ -32,8 +35,8 @@ Para activarlo: **Settings → Pages → Build and deployment → Deploy from a 
 |---|---|
 | `index.html` | Única página: cabecera, sprite SVG de piezas y contenedor `#main`. |
 | `style.css` | Tema «cuaderno de club» (crema, verde bosque, ámbar), tablero, fichas, visor y responsive. |
-| `logic.js` | Script clásico con funciones puras: FEN, rutas, búsqueda, etiquetas de jugadas, tablero HTML, pasos. Exporta `window.GambitLogic` y `module.exports` para pruebas con Node. |
-| `app.js` | Enrutado por hash, render de home/detalle/404/estado vacío, filtro de búsqueda, visor, teclado, rejilla y scroll. |
+| `logic.js` | Script clásico con funciones puras: FEN, rutas, búsqueda, favoritos, filtro combinado, etiquetas de jugadas, tablero HTML y pasos. Exporta `window.GambitLogic` y `module.exports` para pruebas con Node. |
+| `app.js` | Enrutado por hash, favoritos y persistencia local, filtro «Solo favoritos», render de home/detalle/404/estado vacío, visor, teclado, rejilla y scroll. |
 | `gambits.js` | **GENERADO**: `window.GAMBITS` con FEN, `from`/`to` y notas ya resueltos. No se edita a mano. |
 | `data/gambits.json` | Fuente de verdad editable: SAN, notas, resúmenes, etiquetas. |
 | `scripts/build_positions.py` | Valida las jugadas con `python-chess` y escribe `gambits.js`. |
@@ -143,7 +146,7 @@ for f in logic.js app.js gambits.js tests/unit.test.cjs tests/smoke.cjs; do
 done
 ```
 
-El bucle es necesario porque `node --check` con varios ficheros solo comprueba el primero. En una máquina con Node en `PATH`, el equivalente es `node --test tests/unit.test.cjs`. Las pruebas cubren análisis de FEN, rutas, normalización y filtrado del buscador por nombre (mayúsculas, varias palabras y campos no buscables), etiquetas de jugadas, resultado de cada gambit («Jaque» o «Ventaja»), agrupación de movimientos, tarjetas de posición, marcado del tablero (orientación, coordenadas, resaltado), escape de HTML y que los 8 gambits produzcan tableros válidos en todos sus pasos.
+El bucle es necesario porque `node --check` con varios ficheros solo comprueba el primero. En una máquina con Node en `PATH`, el equivalente es `node --test tests/unit.test.cjs`. Las pruebas cubren análisis de FEN, rutas, normalización y filtrado del buscador por nombre (mayúsculas, varias palabras y campos no buscables), parseo y alternancia de favoritos, filtro combinado con búsqueda, etiquetas de jugadas, resultado de cada gambit («Jaque» o «Ventaja»), agrupación de movimientos, tarjetas de posición, marcado del tablero (orientación, coordenadas, resaltado), escape de HTML y que los 8 gambits produzcan tableros válidos en todos sus pasos.
 
 ### Suite de humo con navegador (Playwright)
 
@@ -154,11 +157,11 @@ Pensada para ejecutarse en Windows con el Node de Windows y el `playwright-core`
 "/mnt/c/Program Files/nodejs/node.exe" tests/smoke.cjs --screenshots
 ```
 
-La suite abre `index.html` con `file://` y comprueba home (8 fichas, orden, enlaces, miniaturas, sprite, pills de resultado «Jaque» y «Ventaja»), buscador (filtrado solo por nombre, sin distinguir mayúsculas, apertura que no produce coincidencias, contador, aviso sin resultados, botón de limpiar visible solo con texto y funcional en escritorio y móvil, `Escape`, persistencia al volver del detalle), detalle (Danés, Englund, Dama y Scotch; orientación negra, siguiente/anterior, teclado, límites, notas, foco en Siguiente, enlace directo y recarga), rejilla de posiciones, rutas inválidas, atrás/adelante con restauración de scroll en móvil, ausencia de desbordamiento horizontal y estado vacío. Con `--screenshots` guarda en `tests/screenshots/` (ignorada por git y no entregada) las capturas `home-desktop.png`, `detail-desktop.png`, `positions-desktop.png`, `home-mobile.png`, `detail-mobile.png` y `positions-mobile.png` para revisarlas a ojo.
+La suite abre `index.html` con `file://` y comprueba home (8 fichas, orden, enlaces, miniaturas, sprite, pills de resultado «Jaque» y «Ventaja», estrellas y filtro «Solo favoritos»), buscador combinado, favoritos persistentes y fallback ante almacenamiento corrupto o bloqueado, detalle (Danés, Englund, Dama y Scotch; orientación negra, siguiente/anterior, teclado, límites, notas, foco en Siguiente, enlace directo y recarga), rejilla de posiciones, rutas inválidas, atrás/adelante con restauración de scroll en móvil, ausencia de desbordamiento horizontal y estados vacíos. Con `--screenshots` guarda en `tests/screenshots/` (ignorada por git y no entregada) las capturas `home-desktop.png`, `detail-desktop.png`, `positions-desktop.png`, `home-mobile.png`, `detail-mobile.png` y `positions-mobile.png` para revisarlas a ojo.
 
 > **Estado en este entorno:** la suite de humo y las capturas **no se han ejecutado**. El `node.exe` de Windows falla aquí con `Exec format error` (no hay interoperabilidad WSL) y no había ningún Chromium de Linux instalado; se ofreció descargar uno y el usuario prefirió saltarse el smoke. `tests/smoke.cjs` está escrito y pasa el bucle de `node --check`, pero sus selectores, eventos, foco, scroll y estilos solo se han revisado por lectura de código. Queda pendiente ejecutarlo en Windows (o abrir la página en un navegador real) y revisar las capturas antes de dar el comportamiento DOM y visual por verificado.
 
-Prueba manual mínima pendiente: abrir `index.html` con doble clic, usar el buscador y vaciarlo con el botón `×`, `Escape` o borrando, recorrer un gambit de blancas y otro de negras, probar teclado y la rejilla en móvil y escritorio, revisar que las piezas, las notas y las pills de resultado de la home se leen y encajan bien.
+Prueba manual mínima pendiente: abrir `index.html` con doble clic, marcar favoritos en la home y el detalle, activar «Solo favoritos» y combinarlo con el buscador, vaciar la búsqueda con `×`/`Escape`, recorrer un gambit de blancas y otro de negras, probar teclado y la rejilla en móvil y escritorio, revisar que las piezas, las estrellas, las notas y las pills encajan bien.
 
 ## Inventario y fuentes consultadas
 
@@ -205,7 +208,7 @@ El campo `level` existe y está validado por el pipeline (`null`, `principiante`
 - **Tablero**: HTML/CSS de 8×8, orientado al bando del gambit, con piezas SVG propias en un sprite inline y sin glifos Unicode. El resaltado ámbar y su borde interior se mantienen legibles sobre ambos colores de casilla.
 - **Accesibilidad**: foco visible, controles y botones de jugada de al menos 44 px, `aria-label` en tableros y controles, `aria-current="step"` en la jugada y tarjeta actuales, `aria-expanded` en el botón de la rejilla, panel de paso con `aria-live="polite"`, foco en `#main` tras cada ruta y movimiento reducido respetado (`prefers-reduced-motion`).
 - **Un solo tema claro**; los colores y contrastes están fijados en `style.css`.
-- **Una línea principal por gambit**, sin árboles de variantes, evaluación de motor, reproducción automática, filtros por etiquetas ni cuentas. La home incluye un buscador de texto en vivo. La línea incluye una continuación didáctica hasta jaque mate o ventaja material clara. No hay backend ni publicación.
+- **Una línea principal por gambit**, sin árboles de variantes, evaluación de motor, reproducción automática, filtros por etiquetas ni cuentas. La home incluye búsqueda en vivo y favoritos locales. La línea incluye una continuación didáctica hasta jaque mate o ventaja material clara. No hay backend, sincronización ni publicación de favoritos.
 - **Inventario fijo de 8**: `EXPECTED_IDS` en `scripts/build_positions.py` define el orden esperado (`halloween`, `englund`, `dama`, `danes`, `stafford`, `tennison`, `scotch`, `scotch-v2`) y `verify_data.py` lo comprueba; añadir gambits requiere actualizar también ese inventario y las pruebas, como se indica arriba.
 - **Verificación pendiente**: datos, pipeline, lógica pura y sintaxis están verificados; el comportamiento real del DOM (eventos, foco, scroll, CSS, SVG en pantalla) y las capturas siguen pendientes de una pasada en navegador real o de ejecutar `tests/smoke.cjs` en Windows.
 
@@ -217,7 +220,7 @@ Comandos ejecutados durante la implementación (desde `04-chess/`):
 |---|---|
 | `.venv/bin/python scripts/verify_data.py` | `OK: 8 gambits, 129 movimientos, datos y gambits.js coherentes` |
 | `.venv/bin/python -m unittest discover -s tests -p 'test_*.py' -v` | 14 pruebas OK |
-| `"$NODE" --test tests/unit.test.cjs` (Node de Linux indicado arriba) | 16 pruebas, 16 pass, 0 fail |
+| `"$NODE" --test tests/unit.test.cjs` (Node de Linux indicado arriba) | 19 pruebas, 19 pass, 0 fail |
 | Bucle `"$NODE" --check "$f"` sobre `logic.js`, `app.js`, `gambits.js`, `tests/unit.test.cjs`, `tests/smoke.cjs` | Sintaxis OK en los cinco |
 | `python3 -m pip --python .venv/bin/python install chess==1.11.2` (instalación inicial registrada) | `Successfully installed chess-1.11.2` |
 | `python3 -m pip --python .venv/bin/python install -r requirements-dev.txt` (comprobación posterior) | `Requirement already satisfied: chess==1.11.2` |

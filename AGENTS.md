@@ -4,7 +4,7 @@
 
 Local, offline static site listing 8 chess gambits (7 real: 5 White, 2 Black; plus the
 Queen's Gambit as a special case). Home shows a live search box and cards with a mini
-board at the final position; detail shows a step-by-step viewer with notes on key moves,
+board at the final position, favourites and a favourites-only filter; detail shows a step-by-step viewer with notes on key moves,
 keyboard/click navigation and an expandable grid of every position.
 
 ## Run it
@@ -71,10 +71,10 @@ Do not claim they were verified until that happens.
 
 - `index.html` — single page shell, brand header, inline SVG piece sprite, `#main`.
 - `style.css` — club chess notebook theme, board, cards, viewer, grid, responsive rules.
-- `logic.js` — classic script with pure helpers (FEN, routes, search normalization and
-  filtering, move labels, board markup, step descriptors); exports `window.GambitLogic` and
+- `logic.js` — classic script with pure helpers (FEN, routes, search normalization,
+  favourites parsing/toggling/filtering, move labels, board markup, step descriptors); exports `window.GambitLogic` and
   `module.exports`.
-- `app.js` — hash router, home/detail/not-found/empty rendering, live search wiring,
+- `app.js` — hash router, home/detail/not-found/empty rendering, live search/favourite wiring,
   viewer, keyboard, grid, scroll restoration; DOM wiring only.
 - `gambits.js` — generated `window.GAMBITS`.
 - `data/gambits.json` — editable source (SAN, notes, summaries, tags).
@@ -87,6 +87,14 @@ Do not claim they were verified until that happens.
 ## Conventions
 
 - UI copy and README in Spanish; code comments in English.
+- Favourite star buttons are real 44 px buttons and siblings of stretched card-name links:
+  never nest a button inside an anchor.
+- `gambits:favorites:v1` stores a JSON array of valid gambit ids. The parser removes
+  duplicates, unknown ids and invalid values; storage read/write failures keep favourites
+  in memory for the session.
+- The `Solo favoritos` filter is in-memory only; search and filter state survive home/detail
+  navigation but reset on reload. Preserve the exact Spanish empty-state copy and move
+  focus to the filter button when an unfavourited focused card hides under this filter.
 - All data strings placed into HTML go through `escapeHtml`; keep everything inline and
   local (no external images, fonts, CDNs or requests).
 - Home card outcome tags: `gambitOutcome` in `logic.js` returns `Jaque` when the final SAN

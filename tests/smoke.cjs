@@ -156,7 +156,7 @@ async function activeCards(page) {
     const cards = await page.$$eval("#catalog .gambit-card", (els) =>
       els.map((el) => ({
         id: el.dataset.gambitId,
-        href: el.getAttribute("href"),
+        href: (el.querySelector(".gambit-card__link") || {}).getAttribute("href"),
         squares: el.querySelectorAll(".board--mini .square").length,
         pieces: el.querySelectorAll(".board--mini .piece").length,
         name: (el.querySelector(".gambit-card__name") || {}).textContent || "",
@@ -184,7 +184,7 @@ async function activeCards(page) {
         (card) =>
           card.name.trim().length > 0 &&
           card.tags.side === 1 &&
-          card.tags.character === 1 &&
+          card.tags.character === 0 &&
           /movimientos/.test(card.meta)
       )
     );
@@ -355,7 +355,7 @@ async function activeCards(page) {
     );
 
     await page.fill("#gambit-search", "scotch");
-    await page.click('[data-gambit-id="scotch"]');
+    await page.click('[data-gambit-id="scotch"] .gambit-card__link');
     await waitForGambit(page, "Scotch Gambit");
     await page.click(".back-link");
     await waitForHome(page);
@@ -453,7 +453,7 @@ async function activeCards(page) {
     );
 
     /* ---------- Detail from home card (Danés) ---------- */
-    await page.click('[data-gambit-id="danes"]');
+    await page.click('[data-gambit-id="danes"] .gambit-card__link');
     await waitForGambit(page, "Danish Gambit");
     check(
       "hash y título del documento al abrir Danés",
@@ -751,7 +751,7 @@ async function activeCards(page) {
     /* ---------- Changing gambit resets step and grid ---------- */
     await page.click(".brand");
     await waitForHome(page);
-    await page.click('[data-gambit-id="englund"]');
+    await page.click('[data-gambit-id="englund"] .gambit-card__link');
     await waitForGambit(page, "Englund Gambit");
     const englundReset = await page.evaluate(() => ({
       move: document.getElementById("current-move").textContent.trim(),
@@ -848,7 +848,7 @@ async function activeCards(page) {
     const savedScroll = await mobile.evaluate(() => window.scrollY);
     check("la home móvil se puede desplazar hasta la última ficha", savedScroll > 50, `scrollY=${savedScroll}`);
 
-    await mobile.click("#catalog .gambit-card:last-child");
+    await mobile.click("#catalog .gambit-card:last-child .gambit-card__link");
     await waitForGambit(mobile, "Scotch Gambit V2");
     check(
       "clic en la última ficha abre su detalle",
@@ -899,6 +899,358 @@ async function activeCards(page) {
     );
     check("sin errores de consola en móvil", mobileErrors.length === 0, mobileErrors.join(" | "));
     await mobile.close();
+
+    /* ---------- Favourites ---------- */
+    const favPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const favErrors = watchErrors(favPage);
+    await favPage.goto(PAGE_URL);
+    await waitForHome(favPage);
+
+    const favInitial = await favPage.evaluate(() => ({
+      cards: document.querySelectorAll("#catalog .gambit-card").length,
+      stars: [...document.querySelectorAll("#catalog .favorite-toggle")].map((el) =>
+        el.getAttribute("aria-pressed")
+      ),
+      nested: document.querySelectorAll("#catalog .gambit-card a button, #catalog .gambit-card button a, #catalog .gambit-card a a").length,
+      starRects: (() => {
+        const rect = document.querySelector("#catalog .favorite-toggle").getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      })(),
+    }));
+    check(
+      "home inicial: 8 fichas, 8 estrellas sin marcar, sin anidamiento interactivo y botón táctil",
+      favInitial.cards === 8 &&
+        favInitial.stars.length === 8 &&
+        favInitial.stars.every((v) => v === "false") &&
+        favInitial.nested === 0 &&
+        favInitial.starRects.width >= 44 &&
+        favInitial.starRects.height >= 44,
+      JSON.stringify(favInitial)
+    );
+
+    await favPage.click('[data-gambit-id="scotch"] .favorite-toggle');
+    const favToggle = await favPage.evaluate(() => ({
+      hash: location.hash,
+      pressed: document.querySelector('[data-gambit-id="scotch"] .favorite-toggle').getAttribute("aria-pressed"),
+      title: document.querySelector('[data-gambit-id="scotch"] .favorite-toggle').getAttribute("title"),
+      stored: localStorage.getItem("gambits:favorites:v1"),
+    }));
+    check(
+      "pulsar la estrella marca en home sin navegar y guarda en localStorage",
+      favToggle.hash === "#/" &&
+        favToggle.pressed === "true" &&
+        favToggle.title === "Quitar de favoritos" &&
+        favToggle.stored === '["scotch"]',
+      JSON.stringify(favToggle)
+    );
+    await favPage.click('[data-gambit-id="scotch"] .favorite-toggle');
+    const favUnToggle = await favPage.evaluate(() => ({
+      pressed: document.querySelector('[data-gambit-id="scotch"] .favorite-toggle').getAttribute("aria-pressed"),
+      stored: localStorage.getItem("gambits:favorites:v1"),
+    }));
+    check(
+      "pulsar de nuevo desmarca y guarda lista vacía",
+      favUnToggle.pressed === "false" &&
+        favUnToggle.stored === "[]",
+      JSON.stringify(favUnToggle)
+    );
+
+    await favPage.click('[data-gambit-id="scotch"] .favorite-toggle');
+    await favPage.click('[data-gambit-id="danes"] .favorite-toggle');
+    await favPage.click('[data-gambit-id="scotch"] .gambit-card__link');
+    await waitForGambit(favPage, "Scotch Gambit");
+    const favDetail = await favPage.evaluate(() => ({
+      pressed: document.querySelector(".detail__title-row .favorite-toggle").getAttribute("aria-pressed"),
+      label: document.querySelector(".detail__title-row .favorite-toggle").getAttribute("aria-label"),
+      stored: localStorage.getItem("gambits:favorites:v1"),
+    }));
+    check(
+      "detalle: estrella marcada con nombre accesible constante y almacenamiento con scotch,danes",
+      favDetail.pressed === "true" &&
+        favDetail.label === "Favorito: Scotch Gambit" &&
+        favDetail.stored === '["scotch","danes"]',
+      JSON.stringify(favDetail)
+    );
+    await favPage.click(".detail__title-row .favorite-toggle");
+    const favDetailOff = await favPage.evaluate(() => localStorage.getItem("gambits:favorites:v1"));
+    check(
+      "alternar en detalle quita scotch: almacenamiento [danes]",
+      favDetailOff === '["danes"]',
+      `stored=${favDetailOff}`
+    );
+    await favPage.click(".detail__title-row .favorite-toggle");
+    const favDetailOn = await favPage.evaluate(() => localStorage.getItem("gambits:favorites:v1"));
+    check(
+      "segundo clic vuelve a marcar: almacenamiento danes,scotch",
+      favDetailOn === '["danes","scotch"]',
+      `stored=${favDetailOn}`
+    );
+
+    await favPage.reload();
+    await waitForGambit(favPage, "Scotch Gambit");
+    const favReload = await favPage.evaluate(() => ({
+      pressed: document.querySelector(".detail__title-row .favorite-toggle").getAttribute("aria-pressed"),
+    }));
+    check(
+      "recarga del detalle mantiene la estrella marcada",
+      favReload.pressed === "true",
+      JSON.stringify(favReload)
+    );
+    await favPage.click(".back-link");
+    await waitForHome(favPage);
+    const favHomeStars = await favPage.evaluate(() => ({
+      danes: document.querySelector('[data-gambit-id="danes"] .favorite-toggle').getAttribute("aria-pressed"),
+      scotch: document.querySelector('[data-gambit-id="scotch"] .favorite-toggle').getAttribute("aria-pressed"),
+      halloween: document.querySelector('[data-gambit-id="halloween"] .favorite-toggle').getAttribute("aria-pressed"),
+      stored: localStorage.getItem("gambits:favorites:v1"),
+    }));
+    check(
+      "vuelta a home: solo danes y scotch marcados, resto sin marcar",
+      favHomeStars.danes === "true" &&
+        favHomeStars.scotch === "true" &&
+        favHomeStars.halloween === "false" &&
+        favHomeStars.stored === '["danes","scotch"]',
+      JSON.stringify(favHomeStars)
+    );
+
+    await favPage.evaluate(() => {
+      localStorage.setItem("gambits:favorites:v1", "{bad");
+    });
+    await favPage.reload();
+    await waitForHome(favPage);
+    const favCorrupt1 = await favPage.evaluate(() => ({
+      stars: [...document.querySelectorAll("#catalog .favorite-toggle")].map((el) =>
+        el.getAttribute("aria-pressed")
+      ),
+    }));
+    check(
+      "almacenamiento corrupto JSON no marca nada y no da errores",
+      favCorrupt1.stars.length === 8 && favCorrupt1.stars.every((v) => v === "false"),
+      JSON.stringify(favCorrupt1)
+    );
+    await favPage.evaluate(() => {
+      localStorage.setItem("gambits:favorites:v1", '["nope","danes","danes",7]');
+    });
+    await favPage.reload();
+    await waitForHome(favPage);
+    const favCorrupt2 = await favPage.evaluate(() => ({
+      danes: document.querySelector('[data-gambit-id="danes"] .favorite-toggle').getAttribute("aria-pressed"),
+      scotch: document.querySelector('[data-gambit-id="scotch"] .favorite-toggle').getAttribute("aria-pressed"),
+    }));
+    check(
+      "ids desconocidos, duplicados y no cadena se filtran: solo danes marcado",
+      favCorrupt2.danes === "true" && favCorrupt2.scotch === "false",
+      JSON.stringify(favCorrupt2)
+    );
+
+    const blockedPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const blockedErrors = watchErrors(blockedPage);
+    await blockedPage.addInitScript(() => {
+      Storage.prototype.setItem = function () {
+        throw new Error("blocked");
+      };
+    });
+    await blockedPage.goto(PAGE_URL);
+    await waitForHome(blockedPage);
+    await blockedPage.click('[data-gambit-id="scotch"] .favorite-toggle');
+    const blockedState = await blockedPage.evaluate(() => ({
+      pressed: document.querySelector('[data-gambit-id="scotch"] .favorite-toggle').getAttribute("aria-pressed"),
+      hash: location.hash,
+    }));
+    check(
+      "almacenamiento bloqueado: la estrella marca en memoria sin navegar ni errores",
+      blockedState.pressed === "true" && blockedState.hash === "#/",
+      JSON.stringify(blockedState)
+    );
+    check(
+      "sin errores de consola en la página de favoritos bloqueada",
+      blockedErrors.length === 0,
+      blockedErrors.join(" | ")
+    );
+    await blockedPage.close();
+    check("sin errores de consola en favoritos", favErrors.length === 0, favErrors.join(" | "));
+    await favPage.close();
+
+    /* ---------- Favourites filter ---------- */
+    const filterPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const filterErrors = watchErrors(filterPage);
+    await filterPage.goto(PAGE_URL);
+    await waitForHome(filterPage);
+    await filterPage.evaluate(() => localStorage.clear());
+    await filterPage.click('[data-gambit-id="danes"] .favorite-toggle');
+    await filterPage.click('[data-gambit-id="scotch"] .favorite-toggle');
+    await filterPage.click('[data-action="toggle-favorites-only"]');
+    const filterOn = await filterPage.evaluate(() => ({
+      pressed: document.querySelector('[data-action="toggle-favorites-only"]').getAttribute("aria-pressed"),
+      hash: location.hash,
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+    }));
+    check(
+      "filtro solo favoritos activa aria-pressed sin navegar y deja danes,scotch",
+      filterOn.pressed === "true" &&
+        filterOn.hash === "#/" &&
+        JSON.stringify(filterOn.visible) === JSON.stringify(["danes", "scotch"]) &&
+        filterOn.status === "Mostrando 2 de 8 gambits",
+      JSON.stringify(filterOn)
+    );
+
+    await filterPage.fill("#gambit-search", "scotch");
+    const filterSearch = await filterPage.evaluate(() => ({
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+    }));
+    check(
+      "filtro combinado con búsqueda scotch deja solo scotch",
+      JSON.stringify(filterSearch.visible) === JSON.stringify(["scotch"]) &&
+        filterSearch.status === "Mostrando 1 de 8 gambits",
+      JSON.stringify(filterSearch)
+    );
+    await filterPage.fill("#gambit-search", "zzz");
+    const filterNoMatch = await filterPage.evaluate(() => ({
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+      emptyHidden: document.getElementById("search-empty").hidden,
+      emptyText: document.getElementById("search-empty").textContent.trim(),
+    }));
+    check(
+      "sin coincidencias con filtro: mensaje de favoritos y contador 0",
+      filterNoMatch.visible.length === 0 &&
+        filterNoMatch.status === "Mostrando 0 de 8 gambits" &&
+        filterNoMatch.emptyHidden === false &&
+        filterNoMatch.emptyText === "No hay gambits favoritos que coincidan con «zzz».",
+      JSON.stringify(filterNoMatch)
+    );
+    await filterPage.click('[data-action="clear-search"]');
+    const filterCleared = await filterPage.evaluate(() => ({
+      value: document.getElementById("gambit-search").value,
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+      filterPressed: document.querySelector('[data-action="toggle-favorites-only"]').getAttribute("aria-pressed"),
+      emptyHidden: document.getElementById("search-empty").hidden,
+    }));
+    check(
+      "limpiar búsqueda con filtro activo restaura danes,scotch y mantiene el filtro",
+      filterCleared.value === "" &&
+        JSON.stringify(filterCleared.visible) === JSON.stringify(["danes", "scotch"]) &&
+        filterCleared.status === "Mostrando 2 de 8 gambits" &&
+        filterCleared.filterPressed === "true" &&
+        filterCleared.emptyHidden === true,
+      JSON.stringify(filterCleared)
+    );
+
+    await filterPage.click('[data-gambit-id="scotch"] .gambit-card__link');
+    await waitForGambit(filterPage, "Scotch Gambit");
+    const filterDetailStar = await filterPage.evaluate(() =>
+      document.querySelector(".detail__title-row .favorite-toggle").getAttribute("aria-pressed")
+    );
+    check("detalle desde filtro: estrella de scotch marcada", filterDetailStar === "true", filterDetailStar);
+    await filterPage.click(".detail__title-row .favorite-toggle");
+    await filterPage.click(".detail__title-row .favorite-toggle");
+    await filterPage.click(".back-link");
+    await waitForHome(filterPage);
+    const filterBackHome = await filterPage.evaluate(() => ({
+      filterPressed: document.querySelector('[data-action="toggle-favorites-only"]').getAttribute("aria-pressed"),
+      value: document.getElementById("gambit-search").value,
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+      stored: localStorage.getItem("gambits:favorites:v1"),
+    }));
+    check(
+      "vuelta del detalle conserva filtro, búsqueda vacía y danes,scotch visibles",
+      filterBackHome.filterPressed === "true" &&
+        filterBackHome.value === "" &&
+        JSON.stringify(filterBackHome.visible) === JSON.stringify(["danes", "scotch"]) &&
+        filterBackHome.status === "Mostrando 2 de 8 gambits" &&
+        filterBackHome.stored === '["danes","scotch"]',
+      JSON.stringify(filterBackHome)
+    );
+
+    await filterPage.reload();
+    await waitForHome(filterPage);
+    const filterReload = await filterPage.evaluate(() => ({
+      filterPressed: document.querySelector('[data-action="toggle-favorites-only"]').getAttribute("aria-pressed"),
+      visible: document.querySelectorAll("#catalog .gambit-card:not([hidden])").length,
+      danesStar: document.querySelector('[data-gambit-id="danes"] .favorite-toggle').getAttribute("aria-pressed"),
+      scotchStar: document.querySelector('[data-gambit-id="scotch"] .favorite-toggle').getAttribute("aria-pressed"),
+    }));
+    check(
+      "recarga reinicia el filtro pero conserva las estrellas marcadas",
+      filterReload.filterPressed === "false" &&
+        filterReload.visible === 8 &&
+        filterReload.danesStar === "true" &&
+        filterReload.scotchStar === "true",
+      JSON.stringify(filterReload)
+    );
+
+    await filterPage.click('[data-action="toggle-favorites-only"]');
+    await filterPage.click('[data-gambit-id="scotch"] .favorite-toggle');
+    const unfavScotch = await filterPage.evaluate(() => ({
+      active: document.activeElement && (document.activeElement.dataset.action || null),
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+    }));
+    check(
+      "desmarcar scotch con filtro oculta la ficha y mueve el foco al filtro",
+      unfavScotch.active === "toggle-favorites-only" &&
+        JSON.stringify(unfavScotch.visible) === JSON.stringify(["danes"]) &&
+        unfavScotch.status === "Mostrando 1 de 8 gambits",
+      JSON.stringify(unfavScotch)
+    );
+    await filterPage.click('[data-gambit-id="danes"] .favorite-toggle');
+    const unfavDanes = await filterPage.evaluate(() => ({
+      active: document.activeElement && (document.activeElement.dataset.action || null),
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+      emptyHidden: document.getElementById("search-empty").hidden,
+      emptyText: document.getElementById("search-empty").textContent.trim(),
+      stored: localStorage.getItem("gambits:favorites:v1"),
+    }));
+    check(
+      "desmarcar danes con filtro deja catálogo vacío con aviso y foco en filtro",
+      unfavDanes.active === "toggle-favorites-only" &&
+        unfavDanes.visible.length === 0 &&
+        unfavDanes.status === "Mostrando 0 de 8 gambits" &&
+        unfavDanes.emptyHidden === false &&
+        unfavDanes.emptyText === "Todavía no hay gambits favoritos. Pulsa la estrella de cualquier gambit para añadirlo aquí." &&
+        unfavDanes.stored === "[]",
+      JSON.stringify(unfavDanes)
+    );
+    await filterPage.click('[data-action="toggle-favorites-only"]');
+    const filterOff = await filterPage.evaluate(() => ({
+      pressed: document.querySelector('[data-action="toggle-favorites-only"]').getAttribute("aria-pressed"),
+      visible: document.querySelectorAll("#catalog .gambit-card:not([hidden])").length,
+      status: document.getElementById("search-status").textContent.trim(),
+      starsPressed: [...document.querySelectorAll("#catalog .favorite-toggle")].filter(
+        (el) => el.getAttribute("aria-pressed") === "true"
+      ).length,
+      emptyHidden: document.getElementById("search-empty").hidden,
+    }));
+    check(
+      "desactivar filtro restaura las 8 fichas sin estrellas y aviso oculto",
+      filterOff.pressed === "false" &&
+        filterOff.visible === 8 &&
+        filterOff.status === "Mostrando 8 de 8 gambits" &&
+        filterOff.starsPressed === 0 &&
+        filterOff.emptyHidden === true,
+      JSON.stringify(filterOff)
+    );
+    check("sin errores de consola en la página de filtro", filterErrors.length === 0, filterErrors.join(" | "));
+    await filterPage.close();
 
     /* ---------- Empty catalog guard (mutates the page only; run last) ---------- */
     await page.goto(PAGE_URL);

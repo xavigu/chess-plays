@@ -13,12 +13,6 @@
   const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
   const PIECES = "pnbrqkPNBRQK";
   const SIDE_LABEL = Object.freeze({ white: "Blancas", black: "Negras" });
-  const CHARACTER_LABEL = Object.freeze({
-    clasico: "Clásico",
-    tactico: "Táctico",
-    arriesgado: "Arriesgado",
-    especial: "Caso especial",
-  });
   const LEVEL_LABEL = Object.freeze({
     principiante: "Principiante",
     intermedio: "Intermedio",
@@ -123,6 +117,61 @@
       const title = normalizeSearch(gambit && gambit.name);
       return tokens.every((token) => title.includes(token));
     });
+  }
+
+  function parseFavorites(raw, validIds) {
+    let value = raw;
+    if (typeof raw === "string") {
+      try {
+        value = JSON.parse(raw);
+      } catch (err) {
+        return [];
+      }
+    }
+    if (!Array.isArray(value)) {
+      return [];
+    }
+    const allowed = validIds == null ? null : new Set(Array.from(validIds));
+    const seen = new Set();
+    const result = [];
+    for (const item of value) {
+      if (typeof item !== "string" || item === "") continue;
+      if (seen.has(item)) continue;
+      if (allowed && !allowed.has(item)) continue;
+      seen.add(item);
+      result.push(item);
+    }
+    return result;
+  }
+
+  function toggleFavorite(favorites, id) {
+    const base = Array.isArray(favorites) ? favorites.slice() : [];
+    if (typeof id !== "string" || id === "") {
+      return base;
+    }
+    const index = base.indexOf(id);
+    if (index === -1) {
+      base.push(id);
+      return base;
+    }
+    base.splice(index, 1);
+    return base;
+  }
+
+  function isFavorite(favorites, id) {
+    return Array.isArray(favorites) && favorites.includes(id);
+  }
+
+  function filterCatalog(gambits, options) {
+    const opts = options || {};
+    const matched = filterGambits(gambits, opts.query);
+    if (!opts.favoritesOnly) {
+      return matched;
+    }
+    const favorites = opts.favorites;
+    const set =
+      Array.isArray(favorites) || favorites instanceof Set ? new Set(Array.from(favorites)) : new Set();
+    return matched.filter((gambit) => gambit && set.has(gambit.id));
   }
 
   function formatMoveLabel(plyIndex, san) {
@@ -318,7 +367,6 @@
 
   return {
     SIDE_LABEL,
-    CHARACTER_LABEL,
     LEVEL_LABEL,
     escapeHtml,
     parseFen,
@@ -326,6 +374,10 @@
     getGambit,
     normalizeSearch,
     filterGambits,
+    parseFavorites,
+    toggleFavorite,
+    isFavorite,
+    filterCatalog,
     formatMoveLabel,
     clampStep,
     moveLabelForStep,

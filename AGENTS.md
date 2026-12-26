@@ -96,9 +96,11 @@ Do not claim they were verified until that happens.
 - Home search: `filterGambits` in `logic.js` matches all whitespace-separated tokens
   case- and accent-insensitively against the gambit `name` only (not opening, side,
   character, summary or moves). Cards are hidden/shown in place; the counter reports
-  `Mostrando X de 8 gambits`, an inline message covers zero results, `Escape` clears the
-  field, and the query stays in app state across home/detail navigation (not in the URL).
-  Do not add a clear button: the user explicitly asked for none.
+  `Mostrando X de 8 gambits`, an inline message covers zero results, and the query stays in
+  app state across home/detail navigation (not in the URL). A 44 px clear button (`×`,
+  `aria-label="Limpiar búsqueda"`) sits inside the field only while it has text; clicking
+  it clears the query, restores all cards and returns focus to the input. `Escape` also
+  clears the field.
 - Board orientation: the gambit's side is at the bottom (`white` or `black`); step 0 has no
   highlight; entering a gambit starts at step 1; the position-card grid stays open when a
   card jumps the viewer.

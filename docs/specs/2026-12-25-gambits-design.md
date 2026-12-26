@@ -228,14 +228,16 @@ hasta el cierre.
     bando del gambit, o **Ventaja** si le deja al menos +3 de material;
   - el número real de movimientos de la línea (por ejemplo, «17 movimientos»).
 - Hover y foco visibles; la ficha entera es clicable y accesible por teclado.
-- Encima de la rejilla hay un buscador con etiqueta «Buscar» y sin botón de limpiar.
+- Encima de la rejilla hay un buscador con etiqueta «Buscar» y un botón de limpiar «×»
+  dentro del campo, visible solo cuando hay texto.
   - Filtra en vivo al escribir, sin distinguir mayúsculas ni acentos, solo por el nombre
     del gambit. Varias palabras separadas por espacios se combinan con AND. No busca por
     apertura, bando, carácter, resumen, jugadas ni notación.
   - Las fichas que no coinciden se ocultan con `hidden`; el contador `role="status"`
     muestra `Mostrando X de 8 gambits`.
-  - Si no hay coincidencias se muestra un aviso con el texto buscado. `Escape` vacía el
-    campo y restaura todas las fichas; también se puede borrar a mano.
+  - Si no hay coincidencias se muestra un aviso con el texto buscado. El botón de limpiar
+    (44×44 px, `aria-label="Limpiar búsqueda"`) vacía el campo, restaura todas las fichas y
+    devuelve el foco al input; `Escape` hace lo mismo y también se puede borrar a mano.
   - La búsqueda se conserva en memoria al entrar en un detalle y volver a la home; no se
     guarda en la URL ni al recargar.
 - Sin filtros por etiquetas, paginación ni búsqueda en URL.
@@ -347,8 +349,9 @@ Comportamiento:
   `01-game/node_modules`, ejecutado con el binario de Node de Windows):
   - la home pinta 8 fichas y cada una enlaza a su gambit;
   - el buscador filtra solo por nombre sin distinguir mayúsculas, una apertura no produce
-    coincidencias, actualiza el contador, muestra aviso sin resultados, no tiene botón de
-    limpiar, se vacía con `Escape`, persiste al volver del detalle y no desborda en móvil;
+    coincidencias, actualiza el contador, muestra aviso sin resultados, tiene un botón de
+    limpiar visible solo con texto que vacía la búsqueda y enfoca el campo (también en
+    móvil), se vacía con `Escape`, persiste al volver del detalle y no desborda;
   - clic en una ficha abre el detalle en el paso 1;
   - siguiente/anterior, teclado (`←`, `→`, `Inicio`, `Fin`) y salto desde la lista cambian
     el paso, la notación, el resaltado y las notas;

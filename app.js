@@ -150,6 +150,11 @@
       empty.hidden = !noResults;
       empty.textContent = noResults ? `No hay gambits que coincidan con «${trimmed}».` : "";
     }
+
+    const clear = main.querySelector('[data-action="clear-search"]');
+    if (clear) {
+      clear.hidden = String(query == null ? "" : query) === "";
+    }
   }
 
   function renderHome() {
@@ -183,7 +188,10 @@
       `<section class="catalog" aria-label="Catálogo de gambits">` +
       `<div class="catalog-search" role="search" aria-label="Buscar en el catálogo">` +
       `<label class="catalog-search__label" for="gambit-search">Buscar</label>` +
+      `<div class="catalog-search__field">` +
       `<input id="gambit-search" class="catalog-search__input" type="search" name="q" placeholder="Nombre del gambit" autocomplete="off" spellcheck="false" value="${escapeHtml(state.searchQuery)}" aria-controls="catalog">` +
+      `<button type="button" class="catalog-search__clear" data-action="clear-search" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" hidden><span aria-hidden="true">×</span></button>` +
+      `</div>` +
       `<p id="search-status" class="catalog-search__status" role="status" aria-live="polite"></p>` +
       `</div>` +
       `<div id="catalog" class="catalog-grid">${cards}</div>` +
@@ -475,6 +483,16 @@
       }
       if (action === "toggle-all") {
         toggleAll();
+        return;
+      }
+      if (action === "clear-search") {
+        const input = document.getElementById("gambit-search");
+        if (input) {
+          input.value = "";
+          input.focus();
+        }
+        state.searchQuery = "";
+        updateHomeSearch("");
         return;
       }
     }

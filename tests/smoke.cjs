@@ -211,21 +211,26 @@ async function activeCards(page) {
       const box = document.querySelector(".catalog-search");
       const label = box && box.querySelector("label");
       const empty = document.getElementById("search-empty");
+      const clear = box && box.querySelector('[data-action="clear-search"]');
       return {
         hasInput: Boolean(input),
         type: input && input.type,
         labelled: Boolean(input && label && label.getAttribute("for") === "gambit-search"),
         buttons: box ? box.querySelectorAll("button").length : 0,
+        clearHidden: Boolean(clear && clear.hidden),
+        clearLabel: clear ? clear.getAttribute("aria-label") : "",
         status: (document.getElementById("search-status") || {}).textContent || "",
         emptyHidden: Boolean(empty && empty.hidden),
       };
     });
     check(
-      "buscador presente, etiquetado, sin botón de limpiar y con contador inicial",
+      "buscador presente, etiquetado, con botón de limpiar oculto al inicio y contador",
       searchUi.hasInput &&
         searchUi.type === "search" &&
         searchUi.labelled &&
-        searchUi.buttons === 0 &&
+        searchUi.buttons === 1 &&
+        searchUi.clearHidden === true &&
+        searchUi.clearLabel === "Limpiar búsqueda" &&
         searchUi.status.trim() === "Mostrando 8 de 8 gambits" &&
         searchUi.emptyHidden === true,
       JSON.stringify(searchUi)
@@ -238,12 +243,14 @@ async function activeCards(page) {
         .map((el) => el.dataset.gambitId),
       status: document.getElementById("search-status").textContent.trim(),
       emptyHidden: document.getElementById("search-empty").hidden,
+      clearHidden: document.querySelector('[data-action="clear-search"]').hidden,
     }));
     check(
-      "buscar scotch deja solo las dos versiones y actualiza el contador",
+      "buscar scotch deja solo las dos versiones, actualiza el contador y muestra limpiar",
       JSON.stringify(scotchSearch.visible) === JSON.stringify(["scotch", "scotch-v2"]) &&
         scotchSearch.status === "Mostrando 2 de 8 gambits" &&
-        scotchSearch.emptyHidden === true,
+        scotchSearch.emptyHidden === true &&
+        scotchSearch.clearHidden === false,
       JSON.stringify(scotchSearch)
     );
 
@@ -312,14 +319,39 @@ async function activeCards(page) {
         .map((el) => el.dataset.gambitId),
       status: document.getElementById("search-status").textContent.trim(),
       emptyHidden: document.getElementById("search-empty").hidden,
+      clearHidden: document.querySelector('[data-action="clear-search"]').hidden,
     }));
     check(
       "Escape vacía la búsqueda y restaura las 8 fichas",
       clearedSearch.value === "" &&
         clearedSearch.visible.length === 8 &&
         clearedSearch.status === "Mostrando 8 de 8 gambits" &&
-        clearedSearch.emptyHidden === true,
+        clearedSearch.emptyHidden === true &&
+        clearedSearch.clearHidden === true,
       JSON.stringify(clearedSearch)
+    );
+
+    await page.fill("#gambit-search", "scotch");
+    await page.click('[data-action="clear-search"]');
+    const buttonCleared = await page.evaluate(() => ({
+      value: document.getElementById("gambit-search").value,
+      visible: [...document.querySelectorAll("#catalog .gambit-card")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.dataset.gambitId),
+      status: document.getElementById("search-status").textContent.trim(),
+      emptyHidden: document.getElementById("search-empty").hidden,
+      clearHidden: document.querySelector('[data-action="clear-search"]').hidden,
+      activeId: document.activeElement && document.activeElement.id,
+    }));
+    check(
+      "el botón de limpiar vacía la búsqueda, restaura las 8 fichas y enfoca el campo",
+      buttonCleared.value === "" &&
+        buttonCleared.visible.length === 8 &&
+        buttonCleared.status === "Mostrando 8 de 8 gambits" &&
+        buttonCleared.emptyHidden === true &&
+        buttonCleared.clearHidden === true &&
+        buttonCleared.activeId === "gambit-search",
+      JSON.stringify(buttonCleared)
     );
 
     await page.fill("#gambit-search", "scotch");
@@ -388,17 +420,36 @@ async function activeCards(page) {
         .map((el) => el.dataset.gambitId),
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
+      clearHidden: document.querySelector('[data-action="clear-search"]').hidden,
+      clearRect: (() => {
+        const rect = document.querySelector('[data-action="clear-search"]').getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      })(),
     }));
     check(
-      "buscar por nombre en móvil filtra las fichas sin desbordar",
+      "buscar por nombre en móvil filtra sin desbordar y muestra un botón de limpiar táctil",
       JSON.stringify(mobileSearch.visible) === JSON.stringify(["scotch", "scotch-v2"]) &&
-        mobileSearch.scrollWidth <= mobileSearch.innerWidth,
+        mobileSearch.scrollWidth <= mobileSearch.innerWidth &&
+        mobileSearch.clearHidden === false &&
+        mobileSearch.clearRect.width >= 44 &&
+        mobileSearch.clearRect.height >= 44,
       JSON.stringify(mobileSearch)
     );
-    await mobile.fill("#gambit-search", "");
+    await mobile.click('[data-action="clear-search"]');
+    const mobileCleared = await mobile.evaluate(() => ({
+      value: document.getElementById("gambit-search").value,
+      visible: [...document.querySelectorAll("#catalog .gambit-card")].filter((el) => !el.hidden)
+        .length,
+      clearHidden: document.querySelector('[data-action="clear-search"]').hidden,
+      activeId: document.activeElement && document.activeElement.id,
+    }));
     check(
-      "vaciar la búsqueda en móvil restaura las 8 fichas",
-      (await mobile.$$eval("#catalog .gambit-card", (els) => els.filter((el) => !el.hidden).length)) === 8
+      "el botón de limpiar en móvil vacía la búsqueda y restaura las 8 fichas",
+      mobileCleared.value === "" &&
+        mobileCleared.visible === 8 &&
+        mobileCleared.clearHidden === true &&
+        mobileCleared.activeId === "gambit-search",
+      JSON.stringify(mobileCleared)
     );
 
     /* ---------- Detail from home card (Danés) ---------- */

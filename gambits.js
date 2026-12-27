@@ -503,8 +503,8 @@ window.GAMBITS = [
     "opening": "Defensa Petrov",
     "character": "arriesgado",
     "level": null,
-    "summary": "Las negras entregan el peón de e5 a cambio de desarrollo rápido y atacan el enroque blanco; la línea muestra una celada típica con ...Qh4 y ...Qxh2#.",
-    "videoUrl": null,
+    "summary": "Las negras entregan el peón de e5 a cambio de desarrollo rápido y una celada: si las blancas capturan la dama en d8, ...Bxf2+ y ...Bg4# sentencian.",
+    "videoUrl": "https://www.tiktok.com/@chessmakta/video/7423242208200887570",
     "steps": [
       {
         "san": null,
@@ -570,60 +570,60 @@ window.GAMBITS = [
         "note": null
       },
       {
-        "san": "Nc3",
-        "fen": "r1bqkb1r/ppp2ppp/2p2n2/8/4P3/2N5/PPPP1PPP/R1BQKB1R b KQkq - 1 5",
-        "from": "b1",
-        "to": "c3",
+        "san": "d3",
+        "fen": "r1bqkb1r/ppp2ppp/2p2n2/8/4P3/3P4/PPP2PPP/RNBQKB1R b KQkq - 0 5",
+        "from": "d2",
+        "to": "d3",
         "note": null
       },
       {
         "san": "Bc5",
-        "fen": "r1bqk2r/ppp2ppp/2p2n2/2b5/4P3/2N5/PPPP1PPP/R1BQKB1R w KQkq - 2 6",
+        "fen": "r1bqk2r/ppp2ppp/2p2n2/2b5/4P3/3P4/PPP2PPP/RNBQKB1R w KQkq - 1 6",
         "from": "f8",
         "to": "c5",
         "note": null
       },
       {
-        "san": "Bc4",
-        "fen": "r1bqk2r/ppp2ppp/2p2n2/2b5/2B1P3/2N5/PPPP1PPP/R1BQK2R b KQkq - 3 6",
-        "from": "f1",
-        "to": "c4",
+        "san": "Bg5",
+        "fen": "r1bqk2r/ppp2ppp/2p2n2/2b3B1/4P3/3P4/PPP2PPP/RN1QKB1R b KQkq - 2 6",
+        "from": "c1",
+        "to": "g5",
         "note": null
       },
       {
-        "san": "Ng4",
-        "fen": "r1bqk2r/ppp2ppp/2p5/2b5/2B1P1n1/2N5/PPPP1PPP/R1BQK2R w KQkq - 4 7",
+        "san": "Nxe4",
+        "fen": "r1bqk2r/ppp2ppp/2p5/2b3B1/4n3/3P4/PPP2PPP/RN1QKB1R w KQkq - 0 7",
         "from": "f6",
-        "to": "g4",
+        "to": "e4",
+        "note": "6...Nxe4 captura el peón de e4 y despeja f6: el alfil de g5 queda apuntando a la dama de d8."
+      },
+      {
+        "san": "Bxd8",
+        "fen": "r1bBk2r/ppp2ppp/2p5/2b5/4n3/3P4/PPP2PPP/RN1QKB1R b KQkq - 0 7",
+        "from": "g5",
+        "to": "d8",
         "note": null
       },
       {
-        "san": "O-O",
-        "fen": "r1bqk2r/ppp2ppp/2p5/2b5/2B1P1n1/2N5/PPPP1PPP/R1BQ1RK1 b kq - 5 7",
+        "san": "Bxf2+",
+        "fen": "r1bBk2r/ppp2ppp/2p5/8/4n3/3P4/PPP2bPP/RN1QKB1R w KQkq - 0 8",
+        "from": "c5",
+        "to": "f2",
+        "note": null
+      },
+      {
+        "san": "Ke2",
+        "fen": "r1bBk2r/ppp2ppp/2p5/8/4n3/3P4/PPP1KbPP/RN1Q1B1R b kq - 1 8",
         "from": "e1",
-        "to": "g1",
+        "to": "e2",
         "note": null
       },
       {
-        "san": "Qh4",
-        "fen": "r1b1k2r/ppp2ppp/2p5/2b5/2B1P1nq/2N5/PPPP1PPP/R1BQ1RK1 w kq - 6 8",
-        "from": "d8",
-        "to": "h4",
-        "note": "7...Qh4 apunta a h2 y prepara ...Qxh2#; el caballo de g4 protege la casilla de mate."
-      },
-      {
-        "san": "g3",
-        "fen": "r1b1k2r/ppp2ppp/2p5/2b5/2B1P1nq/2N3P1/PPPP1P1P/R1BQ1RK1 b kq - 0 8",
-        "from": "g2",
-        "to": "g3",
-        "note": null
-      },
-      {
-        "san": "Qxh2#",
-        "fen": "r1b1k2r/ppp2ppp/2p5/2b5/2B1P1n1/2N3P1/PPPP1P1q/R1BQ1RK1 w kq - 0 9",
-        "from": "h4",
-        "to": "h2",
-        "note": "8...Qxh2#: la dama captura h2 protegida por el caballo de g4; el rey blanco queda sin escapatoria."
+        "san": "Bg4#",
+        "fen": "r2Bk2r/ppp2ppp/2p5/8/4n1b1/3P4/PPP1KbPP/RN1Q1B1R w kq - 2 9",
+        "from": "c8",
+        "to": "g4",
+        "note": "8...Bg4#: el alfil de c8 da jaque por la diagonal g4-f3-e2 y el rey blanco queda sin escapatoria."
       }
     ]
   },
@@ -1155,6 +1155,200 @@ window.GAMBITS = [
         "from": "c4",
         "to": "e6",
         "note": "8.Be6#: el alfil da jaque protegido por la dama; el rey de d7 queda atrapado por sus propias piezas."
+      }
+    ]
+  },
+  {
+    "id": "alien",
+    "name": "Alien Gambit",
+    "side": "white",
+    "opening": "Defensa Caro-Kann",
+    "character": "arriesgado",
+    "level": null,
+    "summary": "Las blancas sacrifican el caballo en f7 para arrastrar al rey negro y encadenar jaques con dama, alfiles y caballo hasta un mate imparable en g6.",
+    "videoUrl": "https://www.tiktok.com/@bookersgambit/video/7551492288619334924",
+    "steps": [
+      {
+        "san": null,
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "from": null,
+        "to": null,
+        "note": null
+      },
+      {
+        "san": "e4",
+        "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+        "from": "e2",
+        "to": "e4",
+        "note": null
+      },
+      {
+        "san": "c6",
+        "fen": "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+        "from": "c7",
+        "to": "c6",
+        "note": null
+      },
+      {
+        "san": "d4",
+        "fen": "rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2",
+        "from": "d2",
+        "to": "d4",
+        "note": null
+      },
+      {
+        "san": "d5",
+        "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+        "from": "d7",
+        "to": "d5",
+        "note": null
+      },
+      {
+        "san": "Nc3",
+        "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 1 3",
+        "from": "b1",
+        "to": "c3",
+        "note": null
+      },
+      {
+        "san": "dxe4",
+        "fen": "rnbqkbnr/pp2pppp/2p5/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4",
+        "from": "d5",
+        "to": "e4",
+        "note": null
+      },
+      {
+        "san": "Nxe4",
+        "fen": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+        "from": "c3",
+        "to": "e4",
+        "note": null
+      },
+      {
+        "san": "Nf6",
+        "fen": "rnbqkb1r/pp2pppp/2p2n2/8/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5",
+        "from": "g8",
+        "to": "f6",
+        "note": null
+      },
+      {
+        "san": "Ng5",
+        "fen": "rnbqkb1r/pp2pppp/2p2n2/6N1/3P4/8/PPP2PPP/R1BQKBNR b KQkq - 2 5",
+        "from": "e4",
+        "to": "g5",
+        "note": null
+      },
+      {
+        "san": "h6",
+        "fen": "rnbqkb1r/pp2ppp1/2p2n1p/6N1/3P4/8/PPP2PPP/R1BQKBNR w KQkq - 0 6",
+        "from": "h7",
+        "to": "h6",
+        "note": null
+      },
+      {
+        "san": "Nxf7",
+        "fen": "rnbqkb1r/pp2pNp1/2p2n1p/8/3P4/8/PPP2PPP/R1BQKBNR b KQkq - 0 6",
+        "from": "g5",
+        "to": "f7",
+        "note": "6.Nxf7 sacrifica el caballo para arrastrar al rey a f7 y abrir la columna f para el ataque."
+      },
+      {
+        "san": "Kxf7",
+        "fen": "rnbq1b1r/pp2pkp1/2p2n1p/8/3P4/8/PPP2PPP/R1BQKBNR w KQ - 0 7",
+        "from": "e8",
+        "to": "f7",
+        "note": null
+      },
+      {
+        "san": "Nf3",
+        "fen": "rnbq1b1r/pp2pkp1/2p2n1p/8/3P4/5N2/PPP2PPP/R1BQKB1R b KQ - 1 7",
+        "from": "g1",
+        "to": "f3",
+        "note": null
+      },
+      {
+        "san": "Bg4",
+        "fen": "rn1q1b1r/pp2pkp1/2p2n1p/8/3P2b1/5N2/PPP2PPP/R1BQKB1R w KQ - 2 8",
+        "from": "c8",
+        "to": "g4",
+        "note": null
+      },
+      {
+        "san": "Ne5+",
+        "fen": "rn1q1b1r/pp2pkp1/2p2n1p/4N3/3P2b1/8/PPP2PPP/R1BQKB1R b KQ - 3 8",
+        "from": "f3",
+        "to": "e5",
+        "note": null
+      },
+      {
+        "san": "Kg8",
+        "fen": "rn1q1bkr/pp2p1p1/2p2n1p/4N3/3P2b1/8/PPP2PPP/R1BQKB1R w KQ - 4 9",
+        "from": "f7",
+        "to": "g8",
+        "note": null
+      },
+      {
+        "san": "Bc4+",
+        "fen": "rn1q1bkr/pp2p1p1/2p2n1p/4N3/2BP2b1/8/PPP2PPP/R1BQK2R b KQ - 5 9",
+        "from": "f1",
+        "to": "c4",
+        "note": null
+      },
+      {
+        "san": "Kh7",
+        "fen": "rn1q1b1r/pp2p1pk/2p2n1p/4N3/2BP2b1/8/PPP2PPP/R1BQK2R w KQ - 6 10",
+        "from": "g8",
+        "to": "h7",
+        "note": null
+      },
+      {
+        "san": "Qd3+",
+        "fen": "rn1q1b1r/pp2p1pk/2p2n1p/4N3/2BP2b1/3Q4/PPP2PPP/R1B1K2R b KQ - 7 10",
+        "from": "d1",
+        "to": "d3",
+        "note": "10.Qd3+ incorpora la dama al ataque y obliga a las negras a bloquear con ...Ne4."
+      },
+      {
+        "san": "Ne4",
+        "fen": "rn1q1b1r/pp2p1pk/2p4p/4N3/2BPn1b1/3Q4/PPP2PPP/R1B1K2R w KQ - 8 11",
+        "from": "f6",
+        "to": "e4",
+        "note": null
+      },
+      {
+        "san": "Qxe4+",
+        "fen": "rn1q1b1r/pp2p1pk/2p4p/4N3/2BPQ1b1/8/PPP2PPP/R1B1K2R b KQ - 0 11",
+        "from": "d3",
+        "to": "e4",
+        "note": null
+      },
+      {
+        "san": "Bf5",
+        "fen": "rn1q1b1r/pp2p1pk/2p4p/4Nb2/2BPQ3/8/PPP2PPP/R1B1K2R w KQ - 1 12",
+        "from": "g4",
+        "to": "f5",
+        "note": null
+      },
+      {
+        "san": "Qxf5+",
+        "fen": "rn1q1b1r/pp2p1pk/2p4p/4NQ2/2BP4/8/PPP2PPP/R1B1K2R b KQ - 0 12",
+        "from": "e4",
+        "to": "f5",
+        "note": null
+      },
+      {
+        "san": "g6",
+        "fen": "rn1q1b1r/pp2p2k/2p3pp/4NQ2/2BP4/8/PPP2PPP/R1B1K2R w KQ - 0 13",
+        "from": "g7",
+        "to": "g6",
+        "note": null
+      },
+      {
+        "san": "Qxg6#",
+        "fen": "rn1q1b1r/pp2p2k/2p3Qp/4N3/2BP4/8/PPP2PPP/R1B1K2R b KQ - 0 13",
+        "from": "f5",
+        "to": "g6",
+        "note": "13.Qxg6#: la dama captura g6 y da jaque mate; el rey de h7 queda atrapado por sus propias piezas."
       }
     ]
   }

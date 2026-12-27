@@ -131,9 +131,9 @@ async function activeCards(page) {
     );
     const expectedIds = await page.evaluate(() => window.GAMBITS.map((g) => g.id));
     check(
-      "9 fichas en la home con el orden esperado",
-      ids.length === 9 &&
-        expectedIds.length === 9 &&
+      "10 fichas en la home con el orden esperado",
+      ids.length === 10 &&
+        expectedIds.length === 10 &&
         JSON.stringify(ids) ===
           JSON.stringify([
             "englund",
@@ -145,6 +145,7 @@ async function activeCards(page) {
             "tennison",
             "scotch",
             "scotch-v2",
+            "alien",
           ]),
       `fichas=${ids.length} datos=${expectedIds.length} orden=${ids.join(",")}`
     );
@@ -199,6 +200,7 @@ async function activeCards(page) {
       tennison: ["Jaque"],
       scotch: ["Jaque"],
       "scotch-v2": ["Jaque"],
+      alien: ["Jaque"],
     };
     check(
       "cada ficha muestra su pill de resultado Jaque o Ventaja",
@@ -233,7 +235,7 @@ async function activeCards(page) {
         searchUi.buttons === 1 &&
         searchUi.clearHidden === true &&
         searchUi.clearLabel === "Limpiar bÃƒÂºsqueda" &&
-        searchUi.status.trim() === "Mostrando 9 de 9 gambits" &&
+        searchUi.status.trim() === "Mostrando 10 de 10 gambits" &&
         searchUi.emptyHidden === true,
       JSON.stringify(searchUi)
     );
@@ -250,7 +252,7 @@ async function activeCards(page) {
     check(
       "buscar scotch deja solo las dos versiones, actualiza el contador y muestra limpiar",
       JSON.stringify(scotchSearch.visible) === JSON.stringify(["scotch", "scotch-v2"]) &&
-        scotchSearch.status === "Mostrando 2 de 9 gambits" &&
+        scotchSearch.status === "Mostrando 2 de 10 gambits" &&
         scotchSearch.emptyHidden === true &&
         scotchSearch.clearHidden === false,
       JSON.stringify(scotchSearch)
@@ -266,7 +268,7 @@ async function activeCards(page) {
     check(
       "buscar DANISH encuentra Danish Gambit sin distinguir mayÃƒÂºsculas",
       JSON.stringify(danesSearch.visible) === JSON.stringify(["danes"]) &&
-        danesSearch.status === "Mostrando 1 de 9 gambits",
+        danesSearch.status === "Mostrando 1 de 10 gambits",
       JSON.stringify(danesSearch)
     );
 
@@ -285,7 +287,7 @@ async function activeCards(page) {
     check(
       "buscar una apertura no devuelve gambits: el filtro solo mira el nombre",
       titleOnlySearch.visible.length === 0 &&
-        titleOnlySearch.status === "Mostrando 0 de 9 gambits" &&
+        titleOnlySearch.status === "Mostrando 0 de 10 gambits" &&
         titleOnlySearch.emptyHidden === false &&
         titleOnlySearch.emptyText === "No hay gambits que coincidan con Ã‚Â«escocesaÃ‚Â».",
       JSON.stringify(titleOnlySearch)
@@ -306,7 +308,7 @@ async function activeCards(page) {
     check(
       "una bÃƒÂºsqueda sin resultados oculta las fichas y muestra el aviso",
       emptySearch.visible.length === 0 &&
-        emptySearch.status === "Mostrando 0 de 9 gambits" &&
+        emptySearch.status === "Mostrando 0 de 10 gambits" &&
         emptySearch.emptyHidden === false &&
         emptySearch.emptyText === "No hay gambits que coincidan con Ã‚Â«zzzÃ‚Â».",
       JSON.stringify(emptySearch)
@@ -324,10 +326,10 @@ async function activeCards(page) {
       clearHidden: document.querySelector('[data-action="clear-search"]').hidden,
     }));
     check(
-      "Escape vacÃƒÂ­a la bÃƒÂºsqueda y restaura las 9 fichas",
+      "Escape vacÃƒÂ­a la bÃƒÂºsqueda y restaura las 10 fichas",
       clearedSearch.value === "" &&
-        clearedSearch.visible.length === 9 &&
-        clearedSearch.status === "Mostrando 9 de 9 gambits" &&
+        clearedSearch.visible.length === 10 &&
+        clearedSearch.status === "Mostrando 10 de 10 gambits" &&
         clearedSearch.emptyHidden === true &&
         clearedSearch.clearHidden === true,
       JSON.stringify(clearedSearch)
@@ -346,10 +348,10 @@ async function activeCards(page) {
       activeId: document.activeElement && document.activeElement.id,
     }));
     check(
-      "el botÃƒÂ³n de limpiar vacÃƒÂ­a la bÃƒÂºsqueda, restaura las 9 fichas y enfoca el campo",
+      "el botÃƒÂ³n de limpiar vacÃƒÂ­a la bÃƒÂºsqueda, restaura las 10 fichas y enfoca el campo",
       buttonCleared.value === "" &&
-        buttonCleared.visible.length === 9 &&
-        buttonCleared.status === "Mostrando 9 de 9 gambits" &&
+        buttonCleared.visible.length === 10 &&
+        buttonCleared.status === "Mostrando 10 de 10 gambits" &&
         buttonCleared.emptyHidden === true &&
         buttonCleared.clearHidden === true &&
         buttonCleared.activeId === "gambit-search",
@@ -374,7 +376,7 @@ async function activeCards(page) {
       persistedSearch.hash === "#/" &&
         persistedSearch.value === "scotch" &&
         JSON.stringify(persistedSearch.visible) === JSON.stringify(["scotch", "scotch-v2"]) &&
-        persistedSearch.status === "Mostrando 2 de 9 gambits",
+        persistedSearch.status === "Mostrando 2 de 10 gambits",
       JSON.stringify(persistedSearch)
     );
     await page.focus("#gambit-search");
@@ -446,9 +448,9 @@ async function activeCards(page) {
       activeId: document.activeElement && document.activeElement.id,
     }));
     check(
-      "el botÃƒÂ³n de limpiar en mÃƒÂ³vil vacÃƒÂ­a la bÃƒÂºsqueda y restaura las 9 fichas",
+      "el botÃƒÂ³n de limpiar en mÃƒÂ³vil vacÃƒÂ­a la bÃƒÂºsqueda y restaura las 10 fichas",
       mobileCleared.value === "" &&
-        mobileCleared.visible === 9 &&
+        mobileCleared.visible === 10 &&
         mobileCleared.clearHidden === true &&
         mobileCleared.activeId === "gambit-search",
       JSON.stringify(mobileCleared)
@@ -852,8 +854,8 @@ async function activeCards(page) {
     await waitForHome(page);
     const homeCards = await page.$$eval("#catalog .gambit-card", (els) => els.length);
     check(
-      "el enlace de .not-found vuelve a la home con 9 fichas",
-      homeCards === 9 && (await page.evaluate(() => location.hash)) === "#/",
+      "el enlace de .not-found vuelve a la home con 10 fichas",
+      homeCards === 10 && (await page.evaluate(() => location.hash)) === "#/",
       `fichas=${homeCards}`
     );
 
@@ -869,10 +871,10 @@ async function activeCards(page) {
     check("la home mÃƒÂ³vil se puede desplazar hasta la ÃƒÂºltima ficha", savedScroll > 50, `scrollY=${savedScroll}`);
 
     await mobile.click("#catalog .gambit-card:last-child .gambit-card__link");
-    await waitForGambit(mobile, "Scotch Gambit V2");
+    await waitForGambit(mobile, "Alien Gambit");
     check(
       "clic en la ÃƒÂºltima ficha abre su detalle",
-      (await mobile.evaluate(() => location.hash)) === "#/gambito/scotch-v2"
+      (await mobile.evaluate(() => location.hash)) === "#/gambito/alien"
     );
 
     await mobile.goBack();
@@ -892,9 +894,9 @@ async function activeCards(page) {
     );
 
     await mobile.goForward();
-    await waitForGambit(mobile, "Scotch Gambit V2");
+    await waitForGambit(mobile, "Alien Gambit");
     check(
-      "Adelante vuelve al detalle de Scotch Gambit V2",
+      "Adelante vuelve al detalle de Alien Gambit",
       (await readText(mobile, "#current-move")) === "1. e4"
     );
 
@@ -938,9 +940,9 @@ async function activeCards(page) {
       })(),
     }));
     check(
-      "home inicial: 9 fichas, 9 estrellas sin marcar, sin anidamiento interactivo y botÃƒÂ³n tÃƒÂ¡ctil",
-      favInitial.cards === 9 &&
-        favInitial.stars.length === 9 &&
+      "home inicial: 10 fichas, 10 estrellas sin marcar, sin anidamiento interactivo y botÃƒÂ³n tÃƒÂ¡ctil",
+      favInitial.cards === 10 &&
+        favInitial.stars.length === 10 &&
         favInitial.stars.every((v) => v === "false") &&
         favInitial.nested === 0 &&
         favInitial.starRects.width >= 44 &&
@@ -1043,7 +1045,7 @@ async function activeCards(page) {
     }));
     check(
       "almacenamiento corrupto JSON no marca nada y no da errores",
-      favCorrupt1.stars.length === 9 && favCorrupt1.stars.every((v) => v === "false"),
+      favCorrupt1.stars.length === 10 && favCorrupt1.stars.every((v) => v === "false"),
       JSON.stringify(favCorrupt1)
     );
     await favPage.evaluate(() => {
@@ -1111,7 +1113,7 @@ async function activeCards(page) {
       filterOn.pressed === "true" &&
         filterOn.hash === "#/" &&
         JSON.stringify(filterOn.visible) === JSON.stringify(["danes", "scotch"]) &&
-        filterOn.status === "Mostrando 2 de 9 gambits",
+        filterOn.status === "Mostrando 2 de 10 gambits",
       JSON.stringify(filterOn)
     );
 
@@ -1125,7 +1127,7 @@ async function activeCards(page) {
     check(
       "filtro combinado con bÃƒÂºsqueda scotch deja solo scotch",
       JSON.stringify(filterSearch.visible) === JSON.stringify(["scotch"]) &&
-        filterSearch.status === "Mostrando 1 de 9 gambits",
+        filterSearch.status === "Mostrando 1 de 10 gambits",
       JSON.stringify(filterSearch)
     );
     await filterPage.fill("#gambit-search", "zzz");
@@ -1140,7 +1142,7 @@ async function activeCards(page) {
     check(
       "sin coincidencias con filtro: mensaje de favoritos y contador 0",
       filterNoMatch.visible.length === 0 &&
-        filterNoMatch.status === "Mostrando 0 de 9 gambits" &&
+        filterNoMatch.status === "Mostrando 0 de 10 gambits" &&
         filterNoMatch.emptyHidden === false &&
         filterNoMatch.emptyText === "No hay gambits favoritos que coincidan con Ã‚Â«zzzÃ‚Â».",
       JSON.stringify(filterNoMatch)
@@ -1159,7 +1161,7 @@ async function activeCards(page) {
       "limpiar bÃƒÂºsqueda con filtro activo restaura danes,scotch y mantiene el filtro",
       filterCleared.value === "" &&
         JSON.stringify(filterCleared.visible) === JSON.stringify(["danes", "scotch"]) &&
-        filterCleared.status === "Mostrando 2 de 9 gambits" &&
+        filterCleared.status === "Mostrando 2 de 10 gambits" &&
         filterCleared.filterPressed === "true" &&
         filterCleared.emptyHidden === true,
       JSON.stringify(filterCleared)
@@ -1189,7 +1191,7 @@ async function activeCards(page) {
       filterBackHome.filterPressed === "true" &&
         filterBackHome.value === "" &&
         JSON.stringify(filterBackHome.visible) === JSON.stringify(["danes", "scotch"]) &&
-        filterBackHome.status === "Mostrando 2 de 9 gambits" &&
+        filterBackHome.status === "Mostrando 2 de 10 gambits" &&
         filterBackHome.stored === '["danes","scotch"]',
       JSON.stringify(filterBackHome)
     );
@@ -1205,7 +1207,7 @@ async function activeCards(page) {
     check(
       "recarga reinicia el filtro pero conserva las estrellas marcadas",
       filterReload.filterPressed === "false" &&
-        filterReload.visible === 9 &&
+        filterReload.visible === 10 &&
         filterReload.danesStar === "true" &&
         filterReload.scotchStar === "true",
       JSON.stringify(filterReload)
@@ -1224,7 +1226,7 @@ async function activeCards(page) {
       "desmarcar scotch con filtro oculta la ficha y mueve el foco al filtro",
       unfavScotch.active === "toggle-favorites-only" &&
         JSON.stringify(unfavScotch.visible) === JSON.stringify(["danes"]) &&
-        unfavScotch.status === "Mostrando 1 de 9 gambits",
+        unfavScotch.status === "Mostrando 1 de 10 gambits",
       JSON.stringify(unfavScotch)
     );
     await filterPage.click('[data-gambit-id="danes"] .favorite-toggle');
@@ -1242,7 +1244,7 @@ async function activeCards(page) {
       "desmarcar danes con filtro deja catÃƒÂ¡logo vacÃƒÂ­o con aviso y foco en filtro",
       unfavDanes.active === "toggle-favorites-only" &&
         unfavDanes.visible.length === 0 &&
-        unfavDanes.status === "Mostrando 0 de 9 gambits" &&
+        unfavDanes.status === "Mostrando 0 de 10 gambits" &&
         unfavDanes.emptyHidden === false &&
         unfavDanes.emptyText === "TodavÃƒÂ­a no hay gambits favoritos. Pulsa la estrella de cualquier gambit para aÃƒÂ±adirlo aquÃƒÂ­." &&
         unfavDanes.stored === "[]",
@@ -1259,10 +1261,10 @@ async function activeCards(page) {
       emptyHidden: document.getElementById("search-empty").hidden,
     }));
     check(
-      "desactivar filtro restaura las 9 fichas sin estrellas y aviso oculto",
+      "desactivar filtro restaura las 10 fichas sin estrellas y aviso oculto",
       filterOff.pressed === "false" &&
-        filterOff.visible === 9 &&
-        filterOff.status === "Mostrando 9 de 9 gambits" &&
+        filterOff.visible === 10 &&
+        filterOff.status === "Mostrando 10 de 10 gambits" &&
         filterOff.starsPressed === 0 &&
         filterOff.emptyHidden === true,
       JSON.stringify(filterOff)

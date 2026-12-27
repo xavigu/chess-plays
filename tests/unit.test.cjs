@@ -407,16 +407,16 @@ test("moveLabelForStep usa Inicio y la notación de cada paso", () => {
   assert.equal(logic.moveLabelForStep(GAMBIT, 2), "1... e5");
 });
 
-test("los 9 gambits generados producen tableros válidos en todos sus pasos", () => {
+test("los 10 gambits generados producen tableros válidos en todos sus pasos", () => {
   const code = fs.readFileSync(path.join(__dirname, "..", "gambits.js"), "utf8");
   const sandbox = { window: {} };
   vm.runInNewContext(code, sandbox);
   const gambits = sandbox.window.GAMBITS;
 
-  assert.equal(gambits.length, 9);
+  assert.equal(gambits.length, 10);
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.id),
-    ["englund", "englund-v2", "dama", "danes", "stafford", "stafford-v2", "tennison", "scotch", "scotch-v2"]
+    ["englund", "englund-v2", "dama", "danes", "stafford", "stafford-v2", "tennison", "scotch", "scotch-v2", "alien"]
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.name),
@@ -430,19 +430,20 @@ test("los 9 gambits generados producen tableros válidos en todos sus pasos", ()
       "Tennison Gambit",
       "Scotch Gambit",
       "Scotch Gambit V2",
+      "Alien Gambit",
     ]
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.steps.length - 1),
-    [12, 16, 17, 15, 16, 18, 11, 21, 15]
+    [12, 16, 17, 15, 16, 18, 11, 21, 15, 25]
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.steps[gambit.steps.length - 1].san),
-    ["Bxf2#", "Qxc2", "Qe6#", "Qxd8", "Qxh2#", "Qxd1", "Bf7#", "Qb5#", "Be6#"]
+    ["Bxf2#", "Qxc2", "Qe6#", "Qxd8", "Bg4#", "Qxd1", "Bf7#", "Qb5#", "Be6#", "Qxg6#"]
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => logic.gambitOutcome(gambit).label),
-    ["Jaque", "Ventaja", "Jaque", "Ventaja", "Jaque", "Ventaja", "Jaque", "Jaque", "Jaque"]
+    ["Jaque", "Ventaja", "Jaque", "Ventaja", "Jaque", "Ventaja", "Jaque", "Jaque", "Jaque", "Jaque"]
   );
   assert.deepEqual(
     Object.fromEntries(
@@ -455,8 +456,10 @@ test("los 9 gambits generados producen tableros válidos en todos sus pasos", ()
       englund: "https://www.tiktok.com/@chesswithdurks/video/7505744064524946695",
       "englund-v2": "https://www.tiktok.com/@durkschess/video/7667538224599911687",
       scotch: "https://www.tiktok.com/@sadistictushi/video/7503311367387106567",
+      stafford: "https://www.tiktok.com/@chessmakta/video/7423242208200887570",
       "stafford-v2": "https://www.tiktok.com/@officialhappychess/video/7546624094586916129",
       tennison: "https://www.tiktok.com/@kaiser_chess/video/7669409098479176982",
+      alien: "https://www.tiktok.com/@bookersgambit/video/7551492288619334924",
     }
   );
   for (const gambit of gambits) {

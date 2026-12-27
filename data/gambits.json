@@ -113,7 +113,8 @@
     "opening": "Defensa Petrov",
     "character": "arriesgado",
     "level": null,
-    "summary": "Las negras entregan el peón de e5 a cambio de desarrollo rápido y atacan el enroque blanco; la línea muestra una celada típica con ...Qh4 y ...Qxh2#.",
+    "summary": "Las negras entregan el peón de e5 a cambio de desarrollo rápido y una celada: si las blancas capturan la dama en d8, ...Bxf2+ y ...Bg4# sentencian.",
+    "videoUrl": "https://www.tiktok.com/@chessmakta/video/7423242208200887570",
     "moves": [
       { "san": "e4" },
       { "san": "e5" },
@@ -123,14 +124,14 @@
       { "san": "Nc6", "note": "3...Nc6 es la idea del Stafford: las negras no defienden e5, sino que desafían al caballo y abren líneas para atacar." },
       { "san": "Nxc6" },
       { "san": "dxc6" },
-      { "san": "Nc3" },
+      { "san": "d3" },
       { "san": "Bc5" },
-      { "san": "Bc4" },
-      { "san": "Ng4" },
-      { "san": "O-O" },
-      { "san": "Qh4", "note": "7...Qh4 apunta a h2 y prepara ...Qxh2#; el caballo de g4 protege la casilla de mate." },
-      { "san": "g3" },
-      { "san": "Qxh2#", "note": "8...Qxh2#: la dama captura h2 protegida por el caballo de g4; el rey blanco queda sin escapatoria." }
+      { "san": "Bg5" },
+      { "san": "Nxe4", "note": "6...Nxe4 captura el peón de e4 y despeja f6: el alfil de g5 queda apuntando a la dama de d8." },
+      { "san": "Bxd8" },
+      { "san": "Bxf2+" },
+      { "san": "Ke2" },
+      { "san": "Bg4#", "note": "8...Bg4#: el alfil de c8 da jaque por la diagonal g4-f3-e2 y el rey blanco queda sin escapatoria." }
     ]
   },
   {
@@ -243,6 +244,43 @@
       { "san": "Qxf7+" },
       { "san": "Kd7" },
       { "san": "Be6#", "note": "8.Be6#: el alfil da jaque protegido por la dama; el rey de d7 queda atrapado por sus propias piezas." }
+    ]
+  },
+  {
+    "id": "alien",
+    "name": "Alien Gambit",
+    "side": "white",
+    "opening": "Defensa Caro-Kann",
+    "character": "arriesgado",
+    "level": null,
+    "summary": "Las blancas sacrifican el caballo en f7 para arrastrar al rey negro y encadenar jaques con dama, alfiles y caballo hasta un mate imparable en g6.",
+    "videoUrl": "https://www.tiktok.com/@bookersgambit/video/7551492288619334924",
+    "moves": [
+      { "san": "e4" },
+      { "san": "c6" },
+      { "san": "d4" },
+      { "san": "d5" },
+      { "san": "Nc3" },
+      { "san": "dxe4" },
+      { "san": "Nxe4" },
+      { "san": "Nf6" },
+      { "san": "Ng5" },
+      { "san": "h6" },
+      { "san": "Nxf7", "note": "6.Nxf7 sacrifica el caballo para arrastrar al rey a f7 y abrir la columna f para el ataque." },
+      { "san": "Kxf7" },
+      { "san": "Nf3" },
+      { "san": "Bg4" },
+      { "san": "Ne5+" },
+      { "san": "Kg8" },
+      { "san": "Bc4+" },
+      { "san": "Kh7" },
+      { "san": "Qd3+", "note": "10.Qd3+ incorpora la dama al ataque y obliga a las negras a bloquear con ...Ne4." },
+      { "san": "Ne4" },
+      { "san": "Qxe4+" },
+      { "san": "Bf5" },
+      { "san": "Qxf5+" },
+      { "san": "g6" },
+      { "san": "Qxg6#", "note": "13.Qxg6#: la dama captura g6 y da jaque mate; el rey de h7 queda atrapado por sus propias piezas." }
     ]
   }
 ]

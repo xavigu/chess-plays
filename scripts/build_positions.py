@@ -26,6 +26,7 @@ EXPECTED_IDS = (
     "tennison",
     "scotch",
     "scotch-v2",
+    "alien",
 )
 ALLOWED_SIDES = ("white", "black")
 ALLOWED_CHARACTERS = ("clasico", "tactico", "arriesgado", "especial")

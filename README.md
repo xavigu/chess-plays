@@ -29,11 +29,14 @@ El repositorio remoto es [xavigu/chess-plays](https://github.com/xavigu/chess-pl
 
 Para activarlo: **Settings → Pages → Build and deployment → Deploy from a branch**, rama `main` y carpeta `(root)`. La URL pública será [xavigu.github.io/chess-plays](https://xavigu.github.io/chess-plays/). El fichero `.nojekyll` evita que GitHub Pages procese el sitio con Jekyll; las rutas son relativas y el enrutado por hash funciona al recargar o abrir un detalle directamente.
 
+Las vistas previas al compartir el enlace usan etiquetas Open Graph y Twitter Card en `index.html`, con URL absoluta a la imagen `og-image.jpg` (1200×630, JPEG): la pieza de ajedrez de madera coronada sobre el fondo crema del sitio. Al ser rutas por hash, la vista previa es siempre la general del sitio y no cambia por gambit. Si cambia la URL pública o la imagen, actualiza las etiquetas `og:url`, `og:image` y `twitter:image` de `index.html`.
+
 ## Estructura de ficheros
 
 | Fichero | Para qué |
 |---|---|
-| `index.html` | Única página: cabecera, sprite SVG de piezas y contenedor `#main`. |
+| `index.html` | Única página: metadatos de vista previa (Open Graph/Twitter), cabecera, sprite SVG de piezas y contenedor `#main`. |
+| `og-image.jpg` | Imagen de vista previa al compartir el enlace (1200×630, JPEG, generada a partir de la pieza de madera del usuario sobre el fondo crema del sitio). |
 | `style.css` | Tema «cuaderno de club» (crema, verde bosque, ámbar), tablero, fichas, visor y responsive. |
 | `logic.js` | Script clásico con funciones puras: FEN, rutas, búsqueda, favoritos, filtro combinado, etiquetas de jugadas, tablero HTML y pasos. Exporta `window.GambitLogic` y `module.exports` para pruebas con Node. |
 | `app.js` | Enrutado por hash, favoritos y persistencia local, filtro «Solo favoritos», render de home/detalle/404/estado vacío, visor, teclado, rejilla y scroll. |

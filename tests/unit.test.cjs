@@ -444,6 +444,21 @@ test("los 9 gambits generados producen tableros válidos en todos sus pasos", ()
     Array.from(gambits, (gambit) => logic.gambitOutcome(gambit).label),
     ["Jaque", "Ventaja", "Jaque", "Ventaja", "Jaque", "Ventaja", "Jaque", "Jaque", "Jaque"]
   );
+  assert.deepEqual(
+    Object.fromEntries(
+      gambits
+        .filter((gambit) => gambit.videoUrl)
+        .map((gambit) => [gambit.id, gambit.videoUrl])
+    ),
+    {
+      dama: "https://www.tiktok.com/@durkschess/video/7532090364186905863",
+      englund: "https://www.tiktok.com/@chesswithdurks/video/7505744064524946695",
+      "englund-v2": "https://www.tiktok.com/@durkschess/video/7667538224599911687",
+      scotch: "https://www.tiktok.com/@sadistictushi/video/7503311367387106567",
+      "stafford-v2": "https://www.tiktok.com/@officialhappychess/video/7546624094586916129",
+      tennison: "https://www.tiktok.com/@kaiser_chess/video/7669409098479176982",
+    }
+  );
   for (const gambit of gambits) {
     for (let step = 0; step < gambit.steps.length; step += 1) {
       const info = logic.describeStep(gambit, step);

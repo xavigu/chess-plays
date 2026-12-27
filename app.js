@@ -338,6 +338,9 @@
       gambit.id === "dama"
         ? `<p class="special-note"><strong>Caso especial:</strong> no es un sacrificio real de peón: el peón de c4 se recupera, aunque el nombre se conserva.</p>`
         : "";
+    const videoLink = gambit.videoUrl
+      ? `<p class="detail__video"><a class="detail__video-link" href="${escapeHtml(gambit.videoUrl)}" target="_blank" rel="noopener noreferrer">Vídeo explicativo de jugada <span aria-hidden="true">↗</span></a></p>`
+      : "";
 
     main.setAttribute("aria-labelledby", "gambit-title");
     main.innerHTML =
@@ -351,6 +354,7 @@
       `<div class="tag-row">${tagsMarkup(gambit)}</div>` +
       `<p class="detail__meta">${escapeHtml(gambit.opening)} · <span id="gambit-movements">${movementText(moves)}</span></p>` +
       `<p id="gambit-summary" class="detail__summary">${escapeHtml(gambit.summary)}</p>` +
+      `${videoLink}` +
       `${specialNote}` +
       `</header>` +
       `<section id="viewer" class="viewer" aria-label="Visor de la línea principal">` +

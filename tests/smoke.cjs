@@ -644,6 +644,24 @@ async function activeCards(page) {
       (await readText(page, "#current-move")) === "1. d4"
     );
 
+    await page.goto(PAGE_URL + "#/gambito/stafford-v2");
+    await waitForGambit(page, "Stafford Gambit V2");
+    const videoLink = await page.$eval(".detail__video-link", (el) => ({
+      href: el.href,
+      target: el.target,
+      rel: el.rel,
+      text: el.textContent.trim(),
+    }));
+    check(
+      "Stafford Gambit V2 muestra el enlace externo de vídeo",
+      videoLink.href === "https://www.tiktok.com/@officialhappychess/video/7546624094586916129" &&
+        videoLink.target === "_blank" &&
+        videoLink.rel.includes("noopener") &&
+        videoLink.rel.includes("noreferrer") &&
+        videoLink.text.includes("Ver vídeo"),
+      JSON.stringify(videoLink)
+    );
+
     /* ---------- All-positions toggle and grid (DanÃƒÂ©s) ---------- */
     await page.goto(PAGE_URL + "#/gambito/danes");
     await waitForGambit(page, "Danish Gambit");

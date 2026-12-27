@@ -65,6 +65,32 @@ def gambit(moves=None, **overrides):
 
 
 class BuildTests(unittest.TestCase):
+    def test_video_url_is_optional_and_preserved(self):
+        without_video = build_gambits([gambit()])[0]
+        with_video = build_gambits(
+            [gambit(videoUrl="https://www.tiktok.com/@example/video/123")]
+        )[0]
+
+        self.assertIsNone(without_video["videoUrl"])
+        self.assertEqual(
+            with_video["videoUrl"],
+            "https://www.tiktok.com/@example/video/123",
+        )
+
+    def test_invalid_video_urls_are_rejected(self):
+        invalid_urls = [
+            "javascript:alert(1)",
+            "http://example.com/video",
+            "//example.com/video",
+            "https://",
+            "https://user:password@example.com/video",
+            "https://example.com/video path",
+        ]
+        for video_url in invalid_urls:
+            with self.subTest(video_url=video_url):
+                with self.assertRaises(ValueError):
+                    build_gambits([gambit(videoUrl=video_url)])
+
     def test_legal_sequence_adds_initial_step_and_from_to(self):
         moves = [{"san": "e4", "note": "controla el centro"}, {"san": "e5"}]
         generated = build_gambits([gambit(moves=moves)])[0]

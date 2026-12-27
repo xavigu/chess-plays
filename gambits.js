@@ -8,6 +8,7 @@ window.GAMBITS = [
     "character": "arriesgado",
     "level": null,
     "summary": "Las negras entregan el peón e y montan un mate rápido con ...Bxf2#. Es una trampa táctica muy concreta: las blancas deben calcular los intercambios y no jugar pasivo.",
+    "videoUrl": "https://www.tiktok.com/@chesswithdurks/video/7505744064524946695",
     "steps": [
       {
         "san": null,
@@ -110,6 +111,7 @@ window.GAMBITS = [
     "character": "arriesgado",
     "level": null,
     "summary": "Las negras entregan el peón e y montan una celada con ...Qb4+ y ...Qxb2. Es un gambit arriesgado: si las blancas esquivan la trampa, quedan mejor.",
+    "videoUrl": "https://www.tiktok.com/@durkschess/video/7667538224599911687",
     "steps": [
       {
         "san": null,
@@ -240,6 +242,7 @@ window.GAMBITS = [
     "character": "especial",
     "level": null,
     "summary": "Las blancas ofrecen el peón c para desviar el peón negro de d5 y dominar el centro; aunque conserva el nombre, no es un sacrificio real.",
+    "videoUrl": "https://www.tiktok.com/@durkschess/video/7532090364186905863",
     "steps": [
       {
         "san": null,
@@ -377,6 +380,7 @@ window.GAMBITS = [
     "character": "tactico",
     "level": null,
     "summary": "Las blancas sacrifican peones para desarrollar los alfiles en diagonales abiertas y lanzar un ataque veloz sobre el rey negro.",
+    "videoUrl": null,
     "steps": [
       {
         "san": null,
@@ -500,6 +504,7 @@ window.GAMBITS = [
     "character": "arriesgado",
     "level": null,
     "summary": "Las negras entregan el peón de e5 a cambio de desarrollo rápido y atacan el enroque blanco; la línea muestra una celada típica con ...Qh4 y ...Qxh2#.",
+    "videoUrl": null,
     "steps": [
       {
         "san": null,
@@ -630,6 +635,7 @@ window.GAMBITS = [
     "character": "arriesgado",
     "level": null,
     "summary": "Las negras vuelven a ofrecer el peón de e5 y buscan desviar las piezas blancas para ganar la dama con ...Qxd1.",
+    "videoUrl": "https://www.tiktok.com/@officialhappychess/video/7546624094586916129",
     "steps": [
       {
         "san": null,
@@ -774,6 +780,7 @@ window.GAMBITS = [
     "character": "arriesgado",
     "level": null,
     "summary": "Las blancas entregan el peón de e4 para ganar tiempo con Ne5; si las negras debilitan f6, la ofensiva termina en una celada con sacrificio de dama y mate en f7.",
+    "videoUrl": "https://www.tiktok.com/@kaiser_chess/video/7669409098479176982",
     "steps": [
       {
         "san": null,
@@ -869,6 +876,7 @@ window.GAMBITS = [
     "character": "arriesgado",
     "level": null,
     "summary": "Las blancas entregan el caballo en f7 para arrastrar al rey negro al centro y encadenar jaques con dama y alfiles hasta un mate espectacular en b5.",
+    "videoUrl": "https://www.tiktok.com/@sadistictushi/video/7503311367387106567",
     "steps": [
       {
         "san": null,
@@ -1034,6 +1042,7 @@ window.GAMBITS = [
     "character": "tactico",
     "level": null,
     "summary": "Las blancas no recapturan el peón de d4 y desarrollan el alfil a c4 para atacar f7 de inmediato; con ...Be7 y un descuido, la presión se convierte en mate.",
+    "videoUrl": null,
     "steps": [
       {
         "san": null,

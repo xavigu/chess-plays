@@ -66,6 +66,7 @@ Campos de cada gambit:
   "character": "tactico",
   "level": null,
   "summary": "Las blancas sacrifican peones para desarrollar los alfiles en diagonales abiertas y lanzar un ataque veloz sobre el rey negro.",
+  "videoUrl": "https://www.youtube.com/watch?v=...",
   "moves": [
     { "san": "e4" },
     { "san": "e5" },
@@ -85,6 +86,7 @@ Campos de cada gambit:
 - `character`: `clasico`, `tactico`, `arriesgado` o `especial`.
 - `level`: `null`, `principiante` o `intermedio` (en esta versión todos son `null`).
 - `summary`: texto no vacío, máximo 280 caracteres.
+- `videoUrl`: opcional; URL absoluta `https://` de un vídeo. En el detalle aparece un enlace externo al final de la descripción.
 - `moves`: lista no vacía de objetos con `san` legal y una `note` opcional (texto no vacío, máximo 240 caracteres). El script recorre las jugadas desde la posición inicial y falla si alguna es ilegal.
 
 Reglas de contenido que aplica el proyecto y que conviene mantener al editar:

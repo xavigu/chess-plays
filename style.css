@@ -727,6 +727,23 @@ h1 {
   line-height: 1.6;
 }
 
+.detail__video {
+  margin: 8px 0 0;
+}
+
+.detail__video-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--forest-deep);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.detail__video-link:hover {
+  color: var(--forest-soft);
+}
+
 .special-note {
   max-width: 72ch;
   margin: 14px 0 0;

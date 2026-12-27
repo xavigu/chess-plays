@@ -62,7 +62,7 @@ async function waitForNotFound(page) {
       return Boolean(
         el &&
           el.textContent.trim() === "Gambito no encontrado" &&
-          document.title === "Gambito no encontrado — Gambits" &&
+          document.title === "Gambito no encontrado Ã¢â‚¬â€ Gambits" &&
           !document.getElementById("catalog") &&
           main &&
           main.getAttribute("aria-labelledby") === "not-found-title" &&
@@ -131,16 +131,17 @@ async function activeCards(page) {
     );
     const expectedIds = await page.evaluate(() => window.GAMBITS.map((g) => g.id));
     check(
-      "8 fichas en la home con el orden esperado",
-      ids.length === 8 &&
-        expectedIds.length === 8 &&
+      "9 fichas en la home con el orden esperado",
+      ids.length === 9 &&
+        expectedIds.length === 9 &&
         JSON.stringify(ids) ===
           JSON.stringify([
-            "halloween",
             "englund",
+            "englund-v2",
             "dama",
             "danes",
             "stafford",
+            "stafford-v2",
             "tennison",
             "scotch",
             "scotch-v2",
@@ -189,11 +190,12 @@ async function activeCards(page) {
       )
     );
     const expectedOutcomes = {
-      halloween: ["Jaque"],
-      englund: ["Ventaja"],
-      dama: ["Ventaja"],
+      englund: ["Jaque"],
+      "englund-v2": ["Ventaja"],
+      dama: ["Jaque"],
       danes: ["Ventaja"],
       stafford: ["Jaque"],
+      "stafford-v2": ["Ventaja"],
       tennison: ["Jaque"],
       scotch: ["Jaque"],
       "scotch-v2": ["Jaque"],
@@ -224,13 +226,13 @@ async function activeCards(page) {
       };
     });
     check(
-      "buscador presente, etiquetado, con botón de limpiar oculto al inicio y contador",
+      "buscador presente, etiquetado, con botÃƒÂ³n de limpiar oculto al inicio y contador",
       searchUi.hasInput &&
         searchUi.type === "search" &&
         searchUi.labelled &&
         searchUi.buttons === 1 &&
         searchUi.clearHidden === true &&
-        searchUi.clearLabel === "Limpiar búsqueda" &&
+        searchUi.clearLabel === "Limpiar bÃƒÂºsqueda" &&
         searchUi.status.trim() === "Mostrando 9 de 9 gambits" &&
         searchUi.emptyHidden === true,
       JSON.stringify(searchUi)
@@ -262,7 +264,7 @@ async function activeCards(page) {
       status: document.getElementById("search-status").textContent.trim(),
     }));
     check(
-      "buscar DANISH encuentra Danish Gambit sin distinguir mayúsculas",
+      "buscar DANISH encuentra Danish Gambit sin distinguir mayÃƒÂºsculas",
       JSON.stringify(danesSearch.visible) === JSON.stringify(["danes"]) &&
         danesSearch.status === "Mostrando 1 de 9 gambits",
       JSON.stringify(danesSearch)
@@ -285,7 +287,7 @@ async function activeCards(page) {
       titleOnlySearch.visible.length === 0 &&
         titleOnlySearch.status === "Mostrando 0 de 9 gambits" &&
         titleOnlySearch.emptyHidden === false &&
-        titleOnlySearch.emptyText === "No hay gambits que coincidan con «escocesa».",
+        titleOnlySearch.emptyText === "No hay gambits que coincidan con Ã‚Â«escocesaÃ‚Â».",
       JSON.stringify(titleOnlySearch)
     );
 
@@ -302,11 +304,11 @@ async function activeCards(page) {
       };
     });
     check(
-      "una búsqueda sin resultados oculta las fichas y muestra el aviso",
+      "una bÃƒÂºsqueda sin resultados oculta las fichas y muestra el aviso",
       emptySearch.visible.length === 0 &&
         emptySearch.status === "Mostrando 0 de 9 gambits" &&
         emptySearch.emptyHidden === false &&
-        emptySearch.emptyText === "No hay gambits que coincidan con «zzz».",
+        emptySearch.emptyText === "No hay gambits que coincidan con Ã‚Â«zzzÃ‚Â».",
       JSON.stringify(emptySearch)
     );
 
@@ -322,9 +324,9 @@ async function activeCards(page) {
       clearHidden: document.querySelector('[data-action="clear-search"]').hidden,
     }));
     check(
-      "Escape vacía la búsqueda y restaura las 8 fichas",
+      "Escape vacÃƒÂ­a la bÃƒÂºsqueda y restaura las 9 fichas",
       clearedSearch.value === "" &&
-        clearedSearch.visible.length === 8 &&
+        clearedSearch.visible.length === 9 &&
         clearedSearch.status === "Mostrando 9 de 9 gambits" &&
         clearedSearch.emptyHidden === true &&
         clearedSearch.clearHidden === true,
@@ -344,9 +346,9 @@ async function activeCards(page) {
       activeId: document.activeElement && document.activeElement.id,
     }));
     check(
-      "el botón de limpiar vacía la búsqueda, restaura las 8 fichas y enfoca el campo",
+      "el botÃƒÂ³n de limpiar vacÃƒÂ­a la bÃƒÂºsqueda, restaura las 9 fichas y enfoca el campo",
       buttonCleared.value === "" &&
-        buttonCleared.visible.length === 8 &&
+        buttonCleared.visible.length === 9 &&
         buttonCleared.status === "Mostrando 9 de 9 gambits" &&
         buttonCleared.emptyHidden === true &&
         buttonCleared.clearHidden === true &&
@@ -368,7 +370,7 @@ async function activeCards(page) {
       status: document.getElementById("search-status").textContent.trim(),
     }));
     check(
-      "la búsqueda se mantiene al volver del detalle",
+      "la bÃƒÂºsqueda se mantiene al volver del detalle",
       persistedSearch.hash === "#/" &&
         persistedSearch.value === "scotch" &&
         JSON.stringify(persistedSearch.visible) === JSON.stringify(["scotch", "scotch-v2"]) &&
@@ -391,7 +393,7 @@ async function activeCards(page) {
       };
     });
     check(
-      "sprite de piezas completo y referencias válidas",
+      "sprite de piezas completo y referencias vÃƒÂ¡lidas",
       sprite.symbols.length === 6 && sprite.refs > 0 && sprite.broken === 0,
       JSON.stringify(sprite)
     );
@@ -407,7 +409,7 @@ async function activeCards(page) {
       innerWidth: window.innerWidth,
     }));
     check(
-      "la home no desborda horizontalmente en móvil",
+      "la home no desborda horizontalmente en mÃƒÂ³vil",
       homeOverflow.scrollWidth <= homeOverflow.innerWidth,
       JSON.stringify(homeOverflow)
     );
@@ -427,7 +429,7 @@ async function activeCards(page) {
       })(),
     }));
     check(
-      "buscar por nombre en móvil filtra sin desbordar y muestra un botón de limpiar táctil",
+      "buscar por nombre en mÃƒÂ³vil filtra sin desbordar y muestra un botÃƒÂ³n de limpiar tÃƒÂ¡ctil",
       JSON.stringify(mobileSearch.visible) === JSON.stringify(["scotch", "scotch-v2"]) &&
         mobileSearch.scrollWidth <= mobileSearch.innerWidth &&
         mobileSearch.clearHidden === false &&
@@ -444,19 +446,19 @@ async function activeCards(page) {
       activeId: document.activeElement && document.activeElement.id,
     }));
     check(
-      "el botón de limpiar en móvil vacía la búsqueda y restaura las 8 fichas",
+      "el botÃƒÂ³n de limpiar en mÃƒÂ³vil vacÃƒÂ­a la bÃƒÂºsqueda y restaura las 9 fichas",
       mobileCleared.value === "" &&
-        mobileCleared.visible === 8 &&
+        mobileCleared.visible === 9 &&
         mobileCleared.clearHidden === true &&
         mobileCleared.activeId === "gambit-search",
       JSON.stringify(mobileCleared)
     );
 
-    /* ---------- Detail from home card (Danés) ---------- */
+    /* ---------- Detail from home card (DanÃƒÂ©s) ---------- */
     await page.click('[data-gambit-id="danes"] .gambit-card__link');
     await waitForGambit(page, "Danish Gambit");
     check(
-      "hash y título del documento al abrir Danés",
+      "hash y tÃƒÂ­tulo del documento al abrir DanÃƒÂ©s",
       (await page.evaluate(() => location.hash)) === "#/gambito/danes" &&
         (await page.title()).includes("Danish Gambit"),
       `hash=${await page.evaluate(() => location.hash)} title=${await page.title()}`
@@ -472,7 +474,7 @@ async function activeCards(page) {
       orientation: (document.querySelector("#main-board .board") || { dataset: {} }).dataset.orientation,
     }));
     check(
-      "#main-board tiene 64 casillas, 32 piezas y orientación blanca",
+      "#main-board tiene 64 casillas, 32 piezas y orientaciÃƒÂ³n blanca",
       boardDetail.squares === 64 &&
         boardDetail.pieces === 32 &&
         boardDetail.orientation === "white",
@@ -516,7 +518,7 @@ async function activeCards(page) {
       prevDisabled: document.querySelector('[data-action="prev"]').disabled,
     }));
     check(
-      "Fin lleva al último paso y deshabilita Siguiente",
+      "Fin lleva al ÃƒÂºltimo paso y deshabilita Siguiente",
       endState.move === "8. Qxd8" &&
         endState.status === "Paso 15 de 15" &&
         endState.nextDisabled === true &&
@@ -534,7 +536,7 @@ async function activeCards(page) {
     }));
     check(
       "Inicio lleva al paso 0 sin resaltado ni jugada activa",
-      homeState.move === "Posición inicial" &&
+      homeState.move === "PosiciÃƒÂ³n inicial" &&
         homeState.status === "Paso 0 de 15" &&
         homeState.prevDisabled === true &&
         homeState.highlighted === 0 &&
@@ -546,8 +548,8 @@ async function activeCards(page) {
     check("ArrowRight desde 0 lleva a 1. e4", (await readText(page, "#current-move")) === "1. e4");
     await page.keyboard.press("ArrowLeft");
     check(
-      "ArrowLeft vuelve a Posición inicial",
-      (await readText(page, "#current-move")) === "Posición inicial"
+      "ArrowLeft vuelve a PosiciÃƒÂ³n inicial",
+      (await readText(page, "#current-move")) === "PosiciÃƒÂ³n inicial"
     );
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
@@ -594,7 +596,7 @@ async function activeCards(page) {
       text: el.textContent,
     }));
     check(
-      "el paso sin nota mantiene #move-note oculta y vacía",
+      "el paso sin nota mantiene #move-note oculta y vacÃƒÂ­a",
       hiddenNote.hidden === true && hiddenNote.text === "",
       JSON.stringify(hiddenNote)
     );
@@ -608,7 +610,7 @@ async function activeCards(page) {
         : null,
     }));
     check(
-      "tras pulsar Siguiente el foco permanece en el botón",
+      "tras pulsar Siguiente el foco permanece en el botÃƒÂ³n",
       focusState.move === "1... e5" && focusState.activeAction === "next",
       JSON.stringify(focusState)
     );
@@ -625,7 +627,7 @@ async function activeCards(page) {
       title: document.title,
     }));
     check(
-      "deep link a Englund: orientación negras, h1 abajo y paso 1",
+      "deep link a Englund: orientaciÃƒÂ³n negras, h1 abajo y paso 1",
       englund.move === "1. d4" &&
         englund.status === "Paso 1 de 12" &&
         englund.orientation === "black" &&
@@ -642,7 +644,7 @@ async function activeCards(page) {
       (await readText(page, "#current-move")) === "1. d4"
     );
 
-    /* ---------- All-positions toggle and grid (Danés) ---------- */
+    /* ---------- All-positions toggle and grid (DanÃƒÂ©s) ---------- */
     await page.goto(PAGE_URL + "#/gambito/danes");
     await waitForGambit(page, "Danish Gambit");
 
@@ -690,7 +692,7 @@ async function activeCards(page) {
       }))
     );
     check(
-      "16 tarjetas de posición con etiquetas Inicio / 1. e4 / 8. Qxd8",
+      "16 tarjetas de posiciÃƒÂ³n con etiquetas Inicio / 1. e4 / 8. Qxd8",
       cardInfo.length === 16 &&
         cardInfo[0].label.trim() === "Inicio" &&
         cardInfo[1].label.trim() === "1. e4" &&
@@ -708,7 +710,7 @@ async function activeCards(page) {
     await waitForScrollSettle(page);
     check(
       "pulsar la tarjeta Inicio lleva el visor al paso 0 y la marca activa",
-      (await readText(page, "#current-move")) === "Posición inicial" &&
+      (await readText(page, "#current-move")) === "PosiciÃƒÂ³n inicial" &&
         JSON.stringify(await activeCards(page)) === JSON.stringify(["0"]),
       JSON.stringify(await activeCards(page))
     );
@@ -788,7 +790,7 @@ async function activeCards(page) {
     check(
       "hash desconocido muestra .not-found con enlace a la home",
       notFound.hash === "#/no-existe" &&
-        notFound.title === "Gambito no encontrado — Gambits" &&
+        notFound.title === "Gambito no encontrado Ã¢â‚¬â€ Gambits" &&
         notFound.h1 === "Gambito no encontrado" &&
         notFound.hasLink === true &&
         notFound.activeId === "main" &&
@@ -819,7 +821,7 @@ async function activeCards(page) {
     check(
       "id de gambit desconocido muestra .not-found",
       unknownGambit.hash === "#/gambito/no-existe" &&
-        unknownGambit.title === "Gambito no encontrado — Gambits" &&
+        unknownGambit.title === "Gambito no encontrado Ã¢â‚¬â€ Gambits" &&
         unknownGambit.h1 === "Gambito no encontrado" &&
         unknownGambit.hasLink === true &&
         unknownGambit.activeId === "main" &&
@@ -832,8 +834,8 @@ async function activeCards(page) {
     await waitForHome(page);
     const homeCards = await page.$$eval("#catalog .gambit-card", (els) => els.length);
     check(
-      "el enlace de .not-found vuelve a la home con 8 fichas",
-      homeCards === 8 && (await page.evaluate(() => location.hash)) === "#/",
+      "el enlace de .not-found vuelve a la home con 9 fichas",
+      homeCards === 9 && (await page.evaluate(() => location.hash)) === "#/",
       `fichas=${homeCards}`
     );
 
@@ -846,12 +848,12 @@ async function activeCards(page) {
     );
     await mobile.waitForTimeout(120);
     const savedScroll = await mobile.evaluate(() => window.scrollY);
-    check("la home móvil se puede desplazar hasta la última ficha", savedScroll > 50, `scrollY=${savedScroll}`);
+    check("la home mÃƒÂ³vil se puede desplazar hasta la ÃƒÂºltima ficha", savedScroll > 50, `scrollY=${savedScroll}`);
 
     await mobile.click("#catalog .gambit-card:last-child .gambit-card__link");
     await waitForGambit(mobile, "Scotch Gambit V2");
     check(
-      "clic en la última ficha abre su detalle",
+      "clic en la ÃƒÂºltima ficha abre su detalle",
       (await mobile.evaluate(() => location.hash)) === "#/gambito/scotch-v2"
     );
 
@@ -866,7 +868,7 @@ async function activeCards(page) {
       .catch(() => {});
     const restoredScroll = await mobile.evaluate(() => window.scrollY);
     check(
-      "Atrás restaura la posición de scroll de la home (±2 px)",
+      "AtrÃƒÂ¡s restaura la posiciÃƒÂ³n de scroll de la home (Ã‚Â±2 px)",
       Math.abs(restoredScroll - savedScroll) <= 2,
       `guardado=${savedScroll} restaurado=${restoredScroll}`
     );
@@ -892,12 +894,12 @@ async function activeCards(page) {
       gridHidden: document.getElementById("all-positions").hidden,
     }));
     check(
-      "detalle móvil con la rejilla abierta no desborda horizontalmente",
+      "detalle mÃƒÂ³vil con la rejilla abierta no desborda horizontalmente",
       detailOverflow.gridHidden === false &&
         detailOverflow.scrollWidth <= detailOverflow.innerWidth,
       JSON.stringify(detailOverflow)
     );
-    check("sin errores de consola en móvil", mobileErrors.length === 0, mobileErrors.join(" | "));
+    check("sin errores de consola en mÃƒÂ³vil", mobileErrors.length === 0, mobileErrors.join(" | "));
     await mobile.close();
 
     /* ---------- Favourites ---------- */
@@ -918,9 +920,9 @@ async function activeCards(page) {
       })(),
     }));
     check(
-      "home inicial: 8 fichas, 8 estrellas sin marcar, sin anidamiento interactivo y botón táctil",
-      favInitial.cards === 8 &&
-        favInitial.stars.length === 8 &&
+      "home inicial: 9 fichas, 9 estrellas sin marcar, sin anidamiento interactivo y botÃƒÂ³n tÃƒÂ¡ctil",
+      favInitial.cards === 9 &&
+        favInitial.stars.length === 9 &&
         favInitial.stars.every((v) => v === "false") &&
         favInitial.nested === 0 &&
         favInitial.starRects.width >= 44 &&
@@ -949,7 +951,7 @@ async function activeCards(page) {
       stored: localStorage.getItem("gambits:favorites:v1"),
     }));
     check(
-      "pulsar de nuevo desmarca y guarda lista vacía",
+      "pulsar de nuevo desmarca y guarda lista vacÃƒÂ­a",
       favUnToggle.pressed === "false" &&
         favUnToggle.stored === "[]",
       JSON.stringify(favUnToggle)
@@ -1001,14 +1003,12 @@ async function activeCards(page) {
     const favHomeStars = await favPage.evaluate(() => ({
       danes: document.querySelector('[data-gambit-id="danes"] .favorite-toggle').getAttribute("aria-pressed"),
       scotch: document.querySelector('[data-gambit-id="scotch"] .favorite-toggle').getAttribute("aria-pressed"),
-      halloween: document.querySelector('[data-gambit-id="halloween"] .favorite-toggle').getAttribute("aria-pressed"),
       stored: localStorage.getItem("gambits:favorites:v1"),
     }));
     check(
       "vuelta a home: solo danes y scotch marcados, resto sin marcar",
       favHomeStars.danes === "true" &&
         favHomeStars.scotch === "true" &&
-        favHomeStars.halloween === "false" &&
         favHomeStars.stored === '["danes","scotch"]',
       JSON.stringify(favHomeStars)
     );
@@ -1025,7 +1025,7 @@ async function activeCards(page) {
     }));
     check(
       "almacenamiento corrupto JSON no marca nada y no da errores",
-      favCorrupt1.stars.length === 8 && favCorrupt1.stars.every((v) => v === "false"),
+      favCorrupt1.stars.length === 9 && favCorrupt1.stars.every((v) => v === "false"),
       JSON.stringify(favCorrupt1)
     );
     await favPage.evaluate(() => {
@@ -1063,7 +1063,7 @@ async function activeCards(page) {
       JSON.stringify(blockedState)
     );
     check(
-      "sin errores de consola en la página de favoritos bloqueada",
+      "sin errores de consola en la pÃƒÂ¡gina de favoritos bloqueada",
       blockedErrors.length === 0,
       blockedErrors.join(" | ")
     );
@@ -1105,7 +1105,7 @@ async function activeCards(page) {
       status: document.getElementById("search-status").textContent.trim(),
     }));
     check(
-      "filtro combinado con búsqueda scotch deja solo scotch",
+      "filtro combinado con bÃƒÂºsqueda scotch deja solo scotch",
       JSON.stringify(filterSearch.visible) === JSON.stringify(["scotch"]) &&
         filterSearch.status === "Mostrando 1 de 9 gambits",
       JSON.stringify(filterSearch)
@@ -1124,7 +1124,7 @@ async function activeCards(page) {
       filterNoMatch.visible.length === 0 &&
         filterNoMatch.status === "Mostrando 0 de 9 gambits" &&
         filterNoMatch.emptyHidden === false &&
-        filterNoMatch.emptyText === "No hay gambits favoritos que coincidan con «zzz».",
+        filterNoMatch.emptyText === "No hay gambits favoritos que coincidan con Ã‚Â«zzzÃ‚Â».",
       JSON.stringify(filterNoMatch)
     );
     await filterPage.click('[data-action="clear-search"]');
@@ -1138,7 +1138,7 @@ async function activeCards(page) {
       emptyHidden: document.getElementById("search-empty").hidden,
     }));
     check(
-      "limpiar búsqueda con filtro activo restaura danes,scotch y mantiene el filtro",
+      "limpiar bÃƒÂºsqueda con filtro activo restaura danes,scotch y mantiene el filtro",
       filterCleared.value === "" &&
         JSON.stringify(filterCleared.visible) === JSON.stringify(["danes", "scotch"]) &&
         filterCleared.status === "Mostrando 2 de 9 gambits" &&
@@ -1167,7 +1167,7 @@ async function activeCards(page) {
       stored: localStorage.getItem("gambits:favorites:v1"),
     }));
     check(
-      "vuelta del detalle conserva filtro, búsqueda vacía y danes,scotch visibles",
+      "vuelta del detalle conserva filtro, bÃƒÂºsqueda vacÃƒÂ­a y danes,scotch visibles",
       filterBackHome.filterPressed === "true" &&
         filterBackHome.value === "" &&
         JSON.stringify(filterBackHome.visible) === JSON.stringify(["danes", "scotch"]) &&
@@ -1187,7 +1187,7 @@ async function activeCards(page) {
     check(
       "recarga reinicia el filtro pero conserva las estrellas marcadas",
       filterReload.filterPressed === "false" &&
-        filterReload.visible === 8 &&
+        filterReload.visible === 9 &&
         filterReload.danesStar === "true" &&
         filterReload.scotchStar === "true",
       JSON.stringify(filterReload)
@@ -1221,12 +1221,12 @@ async function activeCards(page) {
       stored: localStorage.getItem("gambits:favorites:v1"),
     }));
     check(
-      "desmarcar danes con filtro deja catálogo vacío con aviso y foco en filtro",
+      "desmarcar danes con filtro deja catÃƒÂ¡logo vacÃƒÂ­o con aviso y foco en filtro",
       unfavDanes.active === "toggle-favorites-only" &&
         unfavDanes.visible.length === 0 &&
         unfavDanes.status === "Mostrando 0 de 9 gambits" &&
         unfavDanes.emptyHidden === false &&
-        unfavDanes.emptyText === "Todavía no hay gambits favoritos. Pulsa la estrella de cualquier gambit para añadirlo aquí." &&
+        unfavDanes.emptyText === "TodavÃƒÂ­a no hay gambits favoritos. Pulsa la estrella de cualquier gambit para aÃƒÂ±adirlo aquÃƒÂ­." &&
         unfavDanes.stored === "[]",
       JSON.stringify(unfavDanes)
     );
@@ -1241,15 +1241,15 @@ async function activeCards(page) {
       emptyHidden: document.getElementById("search-empty").hidden,
     }));
     check(
-      "desactivar filtro restaura las 8 fichas sin estrellas y aviso oculto",
+      "desactivar filtro restaura las 9 fichas sin estrellas y aviso oculto",
       filterOff.pressed === "false" &&
-        filterOff.visible === 8 &&
+        filterOff.visible === 9 &&
         filterOff.status === "Mostrando 9 de 9 gambits" &&
         filterOff.starsPressed === 0 &&
         filterOff.emptyHidden === true,
       JSON.stringify(filterOff)
     );
-    check("sin errores de consola en la página de filtro", filterErrors.length === 0, filterErrors.join(" | "));
+    check("sin errores de consola en la pÃƒÂ¡gina de filtro", filterErrors.length === 0, filterErrors.join(" | "));
     await filterPage.close();
 
     /* ---------- Empty catalog guard (mutates the page only; run last) ---------- */
@@ -1268,7 +1268,7 @@ async function activeCards(page) {
       activeId: document.activeElement && document.activeElement.id,
     }));
     check(
-      "catálogo vacío muestra .empty-state sin errores nuevos",
+      "catÃƒÂ¡logo vacÃƒÂ­o muestra .empty-state sin errores nuevos",
       emptyState.visible === true &&
         emptyState.cards === 0 &&
         errors.length === errorsBeforeEmpty,

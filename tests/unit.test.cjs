@@ -36,20 +36,19 @@ test("parseRoute reconoce home, detalle y rutas desconocidas", () => {
   assert.deepEqual(logic.parseRoute(""), { view: "home" });
   assert.deepEqual(logic.parseRoute("#"), { view: "home" });
   assert.deepEqual(logic.parseRoute("#/"), { view: "home" });
-  assert.deepEqual(logic.parseRoute("#/gambito/halloween"), { view: "gambit", id: "halloween" });
   assert.deepEqual(logic.parseRoute("#/gambito/englund"), { view: "gambit", id: "englund" });
   assert.deepEqual(logic.parseRoute("#/gambito/"), { view: "not-found" });
-  assert.deepEqual(logic.parseRoute("#/gambito/halloween/extra"), { view: "not-found" });
+  assert.deepEqual(logic.parseRoute("#/gambito/englund/extra"), { view: "not-found" });
   assert.deepEqual(logic.parseRoute("#/otra-cosa"), { view: "not-found" });
   assert.deepEqual(logic.parseRoute("#/gambito/%E0%A4%A"), { view: "not-found" });
 });
 
 test("getGambit encuentra por id y devuelve null si no existe", () => {
-  const gambits = [{ id: "halloween" }, { id: "englund" }];
+  const gambits = [{ id: "englund" }];
   assert.equal(logic.getGambit(gambits, "englund").id, "englund");
   assert.equal(logic.getGambit(gambits, "nope"), null);
-  assert.equal(logic.getGambit([], "halloween"), null);
-  assert.equal(logic.getGambit(null, "halloween"), null);
+  assert.equal(logic.getGambit([], "englund"), null);
+  assert.equal(logic.getGambit(null, "englund"), null);
 });
 
 test("normalizeSearch ignora mayúsculas, acentos y espacios extremos", () => {
@@ -146,16 +145,16 @@ test("toggleFavorite alterna sin mutar e isFavorite comprueba pertenencia", () =
 
 test("filterCatalog combina búsqueda y favoritos conservando el orden", () => {
   const gambits = [
-    { id: "halloween", name: "Halloween Gambit" },
+    { id: "englund", name: "Englund Gambit" },
     { id: "scotch", name: "Scotch Gambit" },
     { id: "scotch-v2", name: "Scotch Gambit V2" },
     { id: "danes", name: "Danish Gambit" },
   ];
   const ids = (options) => logic.filterCatalog(gambits, options).map((g) => g.id);
-  assert.deepEqual(ids({}), ["halloween", "scotch", "scotch-v2", "danes"]);
+  assert.deepEqual(ids({}), ["englund", "scotch", "scotch-v2", "danes"]);
   assert.deepEqual(
     ids({ query: "", favoritesOnly: false, favorites: ["scotch"] }),
-    ["halloween", "scotch", "scotch-v2", "danes"]
+    ["englund", "scotch", "scotch-v2", "danes"]
   );
   assert.deepEqual(
     ids({ query: "", favoritesOnly: true, favorites: ["danes", "scotch"] }),
@@ -170,8 +169,8 @@ test("filterCatalog combina búsqueda y favoritos conservando el orden", () => {
     ["scotch"]
   );
   assert.deepEqual(
-    ids({ query: "gambit", favoritesOnly: true, favorites: ["scotch-v2", "halloween"] }),
-    ["halloween", "scotch-v2"]
+    ids({ query: "gambit", favoritesOnly: true, favorites: ["scotch-v2", "englund"] }),
+    ["englund", "scotch-v2"]
   );
   assert.deepEqual(ids({ query: "scotch", favoritesOnly: true, favorites: [] }), []);
   assert.deepEqual(ids({ query: "scotch", favoritesOnly: true, favorites: ["nope"] }), []);
@@ -417,17 +416,17 @@ test("los 9 gambits generados producen tableros válidos en todos sus pasos", ()
   assert.equal(gambits.length, 9);
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.id),
-    ["halloween", "englund", "englund-v2", "dama", "danes", "stafford", "tennison", "scotch", "scotch-v2"]
+    ["englund", "englund-v2", "dama", "danes", "stafford", "stafford-v2", "tennison", "scotch", "scotch-v2"]
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.name),
     [
-      "Halloween Gambit",
       "Englund Gambit",
       "Englund Gambit V2",
       "Queen's Gambit",
       "Danish Gambit",
       "Stafford Gambit",
+      "Stafford Gambit V2",
       "Tennison Gambit",
       "Scotch Gambit",
       "Scotch Gambit V2",
@@ -435,15 +434,15 @@ test("los 9 gambits generados producen tableros válidos en todos sus pasos", ()
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.steps.length - 1),
-    [17, 12, 16, 18, 15, 16, 11, 21, 15]
+    [12, 16, 17, 15, 16, 18, 11, 21, 15]
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => gambit.steps[gambit.steps.length - 1].san),
-    ["Qxf7#", "Bxf2#", "Qxc2", "Bxd7", "Qxd8", "Qxh2#", "Bf7#", "Qb5#", "Be6#"]
+    ["Bxf2#", "Qxc2", "Qe6#", "Qxd8", "Qxh2#", "Qxd1", "Bf7#", "Qb5#", "Be6#"]
   );
   assert.deepEqual(
     Array.from(gambits, (gambit) => logic.gambitOutcome(gambit).label),
-    ["Jaque", "Jaque", "Ventaja", "Ventaja", "Ventaja", "Jaque", "Jaque", "Jaque", "Jaque"]
+    ["Jaque", "Ventaja", "Jaque", "Ventaja", "Jaque", "Ventaja", "Jaque", "Jaque", "Jaque"]
   );
   for (const gambit of gambits) {
     for (let step = 0; step < gambit.steps.length; step += 1) {

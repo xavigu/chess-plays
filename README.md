@@ -93,7 +93,7 @@ Reglas de contenido que aplica el proyecto y que conviene mantener al editar:
 - El cierre debe ser **jaque mate dado por el bando del gambit** o una **ventaja material de al menos +3 puntos netos** para ese bando, terminando en una **captura** en el segundo caso.
 - Entre **1 y 4 notas** por gambit, solo en las jugadas que explican el sacrificio, una defensa importante, el plan inmediato o el desenlace; nunca una nota por jugada.
 - Resúmenes y notas en español, sin valoraciones de motor ni jerga innecesaria.
-- Los nombres visibles de los gambits están en inglés (`Halloween Gambit`, `Englund Gambit`, `Englund Gambit V2`, `Queen's Gambit`, `Danish Gambit`, `Stafford Gambit`, `Tennison Gambit`, `Scotch Gambit`, `Scotch Gambit V2`); las aperturas, etiquetas, resúmenes y notas siguen en español.
+- Los nombres visibles de los gambits están en inglés (`Englund Gambit`, `Englund Gambit V2`, `Queen's Gambit`, `Danish Gambit`, `Stafford Gambit`, `Stafford Gambit V2`, `Tennison Gambit`, `Scotch Gambit`, `Scotch Gambit V2`); las aperturas, etiquetas, resúmenes y notas siguen en español.
 - Contrastar la apertura con una referencia pública de aperturas antes de cambiarla. Las continuaciones hasta el mate o la ventaja son ejemplos didácticos, no teoría forzada.
 
 Para **corregir** contenido de un gambit existente basta con editar `data/gambits.json`, regenerar y verificar. Para **añadir** o quitar un gambit hay que actualizar además el inventario esperado (`EXPECTED_IDS` en `scripts/build_positions.py`), las pruebas que fijan 9 gambits (`tests/unit.test.cjs`, `tests/smoke.cjs`) y la rejilla/inventario de este README y del diseño.
@@ -157,7 +157,7 @@ Pensada para ejecutarse en Windows con el Node de Windows y el `playwright-core`
 "/mnt/c/Program Files/nodejs/node.exe" tests/smoke.cjs --screenshots
 ```
 
-La suite abre `index.html` con `file://` y comprueba home (8 fichas, orden, enlaces, miniaturas, sprite, pills de resultado «Jaque» y «Ventaja», estrellas y filtro «Solo favoritos»), buscador combinado, favoritos persistentes y fallback ante almacenamiento corrupto o bloqueado, detalle (Danés, Englund, Dama y Scotch; orientación negra, siguiente/anterior, teclado, límites, notas, foco en Siguiente, enlace directo y recarga), rejilla de posiciones, rutas inválidas, atrás/adelante con restauración de scroll en móvil, ausencia de desbordamiento horizontal y estados vacíos. Con `--screenshots` guarda en `tests/screenshots/` (ignorada por git y no entregada) las capturas `home-desktop.png`, `detail-desktop.png`, `positions-desktop.png`, `home-mobile.png`, `detail-mobile.png` y `positions-mobile.png` para revisarlas a ojo.
+La suite abre `index.html` con `file://` y comprueba home (9 fichas, orden, enlaces, miniaturas, sprite, pills de resultado «Jaque» y «Ventaja», estrellas y filtro «Solo favoritos»), buscador combinado, favoritos persistentes y fallback ante almacenamiento corrupto o bloqueado, detalle (Danés, Englund, Dama y Scotch; orientación negra, siguiente/anterior, teclado, límites, notas, foco en Siguiente, enlace directo y recarga), rejilla de posiciones, rutas inválidas, atrás/adelante con restauración de scroll en móvil, ausencia de desbordamiento horizontal y estados vacíos. Con `--screenshots` guarda en `tests/screenshots/` (ignorada por git y no entregada) las capturas `home-desktop.png`, `detail-desktop.png`, `positions-desktop.png`, `home-mobile.png`, `detail-mobile.png` y `positions-mobile.png` para revisarlas a ojo.
 
 > **Estado en este entorno:** la suite de humo y las capturas **no se han ejecutado**. El `node.exe` de Windows falla aquí con `Exec format error` (no hay interoperabilidad WSL) y no había ningún Chromium de Linux instalado; se ofreció descargar uno y el usuario prefirió saltarse el smoke. `tests/smoke.cjs` está escrito y pasa el bucle de `node --check`, pero sus selectores, eventos, foco, scroll y estilos solo se han revisado por lectura de código. Queda pendiente ejecutarlo en Windows (o abrir la página en un navegador real) y revisar las capturas antes de dar el comportamiento DOM y visual por verificado.
 
@@ -169,21 +169,20 @@ Orden actual en `data/gambits.json` y en la home:
 
 | # | id | Gambit | Bando | Apertura | Carácter | Movs. | Notas | Línea principal |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `halloween` | Halloween Gambit | Blancas | Apertura de los cuatro caballos | arriesgado | 17 | 3 | `1.e4 e5 2.Nf3 Nc6 3.Nc3 Nf6 4.Nxe5 Nxe5 5.d4 Ng6 6.e5 Ng8 7.Bc4 d6 8.Qf3 dxe5 9.Qxf7#` |
-| 2 | `englund` | Englund Gambit | Negras | Apertura de peón de dama | arriesgado | 12 | 2 | `1.d4 e5 2.dxe5 f6 3.exf6 Nxf6 4.Bg5 Bc5 5.Nf3 Ne4 6.Bxd8 Bxf2#` |
-| 3 | `englund-v2` | Englund Gambit V2 | Negras | Apertura de peón de dama | arriesgado | 16 | 4 | `1.d4 e5 2.dxe5 Nc6 3.Nf3 Qe7 4.Bf4 Qb4+ 5.Bd2 Qxb2 6.Nc3 Nb4 7.Rb1 Nxc2+ 8.Qxc2 Qxc2` |
-| 4 | `dama` | Queen's Gambit | Blancas | Gambito de Dama aceptado | especial | 18 | 3 | `1.d4 d5 2.c4 dxc4 3.Nf3 Nf6 4.e3 e6 5.Bxc4 c5 6.O-O b6 7.Qa4+ Nc6 8.Qxc6+ Qd7 9.Qxd7+ Bxd7` |
-| 5 | `danes` | Danish Gambit | Blancas | Apertura danesa | táctico | 15 | 4 | `1.e4 e5 2.d4 exd4 3.c3 dxc3 4.Bc4 cxb2 5.Bxb2 d5 6.Bxd5 Nf6 7.Bxf7+ Kxf7 8.Qxd8` |
-| 6 | `stafford` | Stafford Gambit | Negras | Defensa Petrov | arriesgado | 16 | 3 | `1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nc6 4.Nxc6 dxc6 5.Nc3 Bc5 6.Bc4 Ng4 7.O-O Qh4 8.g3 Qxh2#` |
+| 1 | `englund` | Englund Gambit | Negras | Apertura de peón de dama | arriesgado | 12 | 2 | `1.d4 e5 2.dxe5 f6 3.exf6 Nxf6 4.Bg5 Bc5 5.Nf3 Ne4 6.Bxd8 Bxf2#` |
+| 2 | `englund-v2` | Englund Gambit V2 | Negras | Apertura de peón de dama | arriesgado | 16 | 4 | `1.d4 e5 2.dxe5 Nc6 3.Nf3 Qe7 4.Bf4 Qb4+ 5.Bd2 Qxb2 6.Nc3 Nb4 7.Rb1 Nxc2+ 8.Qxc2 Qxc2` |
+| 3 | `dama` | Queen's Gambit | Blancas | Gambito de Dama aceptado | especial | 17 | 2 | `1.d4 d5 2.c4 dxc4 3.e4 e5 4.Nf3 exd4 5.Bxc4 Nc6 6.O-O Bg4 7.Qb3 Bxf3 8.Bxf7 Kd7 9.Qe6#` |
+| 4 | `danes` | Danish Gambit | Blancas | Apertura danesa | táctico | 15 | 4 | `1.e4 e5 2.d4 exd4 3.c3 dxc3 4.Bc4 cxb2 5.Bxb2 d5 6.Bxd5 Nf6 7.Bxf7+ Kxf7 8.Qxd8` |
+| 5 | `stafford` | Stafford Gambit | Negras | Defensa Petrov | arriesgado | 16 | 3 | `1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nc6 4.Nxc6 dxc6 5.Nc3 Bc5 6.Bc4 Ng4 7.O-O Qh4 8.g3 Qxh2#` |
+| 6 | `stafford-v2` | Stafford Gambit V2 | Negras | Defensa Petrov | arriesgado | 18 | 1 | `1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nc6 4.Nxc6 dxc6 5.e5 Ne4 6.d3 Bc5 7.dxe4 Bxf2+ 8.Ke2 Bg4+ 9.Kxf2 Qxd1` |
 | 7 | `tennison` | Tennison Gambit | Blancas | Defensa escandinava | arriesgado | 11 | 3 | `1.e4 d5 2.Nf3 dxe4 3.Ne5 f6 4.Qh5+ g6 5.Bc4 gxh5 6.Bf7#` |
 | 8 | `scotch` | Scotch Gambit | Blancas | Apertura escocesa | arriesgado | 21 | 4 | `1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Ng5 h6 5.Nxf7 Kxf7 6.Bc4+ Ke8 7.Qh5+ Ke7 8.Qf7+ Kd6 9.Bf4+ Kc5 10.Qd5+ Kb6 11.Qb5#` |
 | 9 | `scotch-v2` | Scotch Gambit V2 | Blancas | Apertura escocesa | táctico | 15 | 3 | `1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Bc4 Be7 5.c3 dxc3 6.Qd5 d6 7.Qxf7+ Kd7 8.Be6#` |
 
-Cierres actuales: Halloween, Englund Gambit, Stafford, Tennison, Scotch Gambit y Scotch Gambit V2 terminan en jaque mate; Englund Gambit V2 gana la dama tras el cambio de caballo por dos peones (+7); Queen's Gambit cambia damas y queda con una pieza limpia de ventaja (+3); Danish gana la dama (+6). Las continuaciones son líneas didácticas de *happy path*, no teoría forzada.
+Cierres actuales: Englund Gambit, Queen's Gambit, Stafford, Tennison, Scotch Gambit y Scotch Gambit V2 terminan en jaque mate; Englund Gambit V2 gana la dama tras el cambio de caballo por dos peones (+7); Danish gana la dama (+6). Stafford Gambit V2 termina ganando la dama (+3). Las continuaciones son líneas didácticas de *happy path*, no teoría forzada.
 
 Queen's Gambit lleva la etiqueta «Caso especial» y una aclaración visible en su detalle: no es un sacrificio real de peón, porque el peón de c4 se recupera. Las aperturas, resúmenes y notas iniciales se contrastaron con los siguientes artículos de Wikipedia en inglés (extractos obtenidos con la API de Wikipedia y usados como referencia; no son una fuente de verdad automática):
 
-- [Halloween Gambit](https://en.wikipedia.org/wiki/Halloween_Gambit)
 - [Englund Gambit](https://en.wikipedia.org/wiki/Englund_Gambit)
 - [Queen's Gambit](https://en.wikipedia.org/wiki/Queen%27s_Gambit)
 - [Danish Gambit](https://en.wikipedia.org/wiki/Danish_Gambit)
@@ -210,7 +209,7 @@ El campo `level` existe y está validado por el pipeline (`null`, `principiante`
 - **Accesibilidad**: foco visible, controles y botones de jugada de al menos 44 px, `aria-label` en tableros y controles, `aria-current="step"` en la jugada y tarjeta actuales, `aria-expanded` en el botón de la rejilla, panel de paso con `aria-live="polite"`, foco en `#main` tras cada ruta y movimiento reducido respetado (`prefers-reduced-motion`).
 - **Un solo tema claro**; los colores y contrastes están fijados en `style.css`.
 - **Una línea principal por gambit**, sin árboles de variantes, evaluación de motor, reproducción automática, filtros por etiquetas ni cuentas. La home incluye búsqueda en vivo y favoritos locales. La línea incluye una continuación didáctica hasta jaque mate o ventaja material clara. No hay backend, sincronización ni publicación de favoritos.
-- **Inventario fijo de 9**: `EXPECTED_IDS` en `scripts/build_positions.py` define el orden esperado (`halloween`, `englund`, `englund-v2`, `dama`, `danes`, `stafford`, `tennison`, `scotch`, `scotch-v2`) y `verify_data.py` lo comprueba; añadir gambits requiere actualizar también ese inventario y las pruebas, como se indica arriba.
+- **Inventario fijo de 9**: `EXPECTED_IDS` en `scripts/build_positions.py` define el orden esperado (`englund`, `englund-v2`, `dama`, `danes`, `stafford`, `stafford-v2`, `tennison`, `scotch`, `scotch-v2`) y `verify_data.py` lo comprueba; añadir gambits requiere actualizar también ese inventario y las pruebas, como se indica arriba.
 - **Verificación pendiente**: datos, pipeline, lógica pura y sintaxis están verificados; el comportamiento real del DOM (eventos, foco, scroll, CSS, SVG en pantalla) y las capturas siguen pendientes de una pasada en navegador real o de ejecutar `tests/smoke.cjs` en Windows.
 
 ## Verificación realizada

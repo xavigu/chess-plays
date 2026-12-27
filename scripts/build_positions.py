@@ -15,12 +15,12 @@ SOURCE_PATH = ROOT / "data" / "gambits.json"
 OUT_PATH = ROOT / "gambits.js"
 
 EXPECTED_IDS = (
-    "halloween",
     "englund",
     "englund-v2",
     "dama",
     "danes",
     "stafford",
+    "stafford-v2",
     "tennison",
     "scotch",
     "scotch-v2",

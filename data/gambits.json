@@ -1,33 +1,5 @@
 [
   {
-    "id": "halloween",
-    "name": "Halloween Gambit",
-    "side": "white",
-    "opening": "Apertura de los cuatro caballos",
-    "character": "arriesgado",
-    "level": null,
-    "summary": "Las blancas sacrifican un caballo en e5 para ganar tiempo con d4 y expulsar a los caballos negros; es un gambit espectacular pero dudoso ante buena defensa.",
-    "moves": [
-      { "san": "e4" },
-      { "san": "e5" },
-      { "san": "Nf3" },
-      { "san": "Nc6" },
-      { "san": "Nc3" },
-      { "san": "Nf6" },
-      { "san": "Nxe5", "note": "4.Nxe5 es la idea del gambit: sacrifica el caballo para atraer al caballo negro a e5 y ganar tiempo con d4." },
-      { "san": "Nxe5" },
-      { "san": "d4", "note": "5.d4 ataca al caballo de e5 y abre el centro; las blancas esperan recuperar material con la iniciativa." },
-      { "san": "Ng6" },
-      { "san": "e5" },
-      { "san": "Ng8" },
-      { "san": "Bc4" },
-      { "san": "d6" },
-      { "san": "Qf3" },
-      { "san": "dxe5" },
-      { "san": "Qxf7#", "note": "9.Qxf7#: la dama captura f7 con el alfil de c4 dando apoyo; las negras no tienen escapatoria y reciben jaque mate." }
-    ]
-  },
-  {
     "id": "englund",
     "name": "Englund Gambit",
     "side": "black",
@@ -90,20 +62,19 @@
       { "san": "d5" },
       { "san": "c4", "note": "2.c4 parece ofrecer el peón c, pero si las negras lo capturan no podrán conservarlo sin ceder el centro." },
       { "san": "dxc4" },
+      { "san": "e4" },
+      { "san": "e5" },
       { "san": "Nf3" },
-      { "san": "Nf6" },
-      { "san": "e3" },
-      { "san": "e6" },
-      { "san": "Bxc4", "note": "5.Bxc4 recupera el peón y desarrolla el alfil hacia f7; las blancas han ganado tiempo para completar el enroque." },
-      { "san": "c5" },
-      { "san": "O-O" },
-      { "san": "b6" },
-      { "san": "Qa4+" },
+      { "san": "exd4" },
+      { "san": "Bxc4" },
       { "san": "Nc6" },
-      { "san": "Qxc6+" },
-      { "san": "Qd7" },
-      { "san": "Qxd7+" },
-      { "san": "Bxd7", "note": "8.Qxc6+ gana el caballo tras el error ...Nc6; 8...Qd7 y 9.Qxd7+ Bxd7 cambian damas y dejan a las blancas con una pieza limpia de ventaja." }
+      { "san": "O-O" },
+      { "san": "Bg4" },
+      { "san": "Qb3" },
+      { "san": "Bxf3", "note": "Las negras capturan el caballo y permiten el ataque blanco sobre f7." },
+      { "san": "Bxf7" },
+      { "san": "Kd7" },
+      { "san": "Qe6#", "note": "Dama a e6 da jaque mate." }
     ]
   },
   {
@@ -157,6 +128,35 @@
       { "san": "Qh4", "note": "7...Qh4 apunta a h2 y prepara ...Qxh2#; el caballo de g4 protege la casilla de mate." },
       { "san": "g3" },
       { "san": "Qxh2#", "note": "8...Qxh2#: la dama captura h2 protegida por el caballo de g4; el rey blanco queda sin escapatoria." }
+    ]
+  },
+  {
+    "id": "stafford-v2",
+    "name": "Stafford Gambit V2",
+    "side": "black",
+    "opening": "Defensa Petrov",
+    "character": "arriesgado",
+    "level": null,
+    "summary": "Las negras vuelven a ofrecer el peón de e5 y buscan desviar las piezas blancas para ganar la dama con ...Qxd1.",
+    "moves": [
+      { "san": "e4" },
+      { "san": "e5" },
+      { "san": "Nf3" },
+      { "san": "Nf6" },
+      { "san": "Nxe5" },
+      { "san": "Nc6", "note": "3...Nc6 repite la idea del Stafford: las negras atacan el caballo en lugar de defender el peón e5." },
+      { "san": "Nxc6" },
+      { "san": "dxc6" },
+      { "san": "e5" },
+      { "san": "Ne4" },
+      { "san": "d3" },
+      { "san": "Bc5" },
+      { "san": "dxe4" },
+      { "san": "Bxf2+" },
+      { "san": "Ke2" },
+      { "san": "Bg4+" },
+      { "san": "Kxf2" },
+      { "san": "Qxd1" }
     ]
   },
   {
